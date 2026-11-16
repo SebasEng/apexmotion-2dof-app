@@ -1,13 +1,57 @@
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-const FONDO = '#0C0D10';
+import { SesionProvider, useSesion } from '@/features/auth/SesionContext';
+import { useFuentesApp } from '@/theme/cargarFuentes';
+import { colores } from '@/theme/tokens';
+
+SplashScreen.preventAutoHideAsync().catch((e: unknown) => {
+  console.warn('[splash] no se pudo retener la pantalla de carga', e);
+});
 
 export default function RootLayout() {
+  const { listas, error } = useFuentesApp();
+
+  useEffect(() => {
+    if (error) console.warn('[fuentes] error al cargar, se usan las del sistema', error);
+    if (listas || error) {
+      SplashScreen.hideAsync().catch((e: unknown) => console.warn('[splash] hideAsync falló', e));
+    }
+  }, [listas, error]);
+
+  // Si las fuentes fallan, la app sigue con las del sistema en vez de quedarse en blanco.
+  if (!listas && !error) return null;
+
   return (
-    <>
-      <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: FONDO } }} />
-    </>
+    <SafeAreaProvider>
+      <SesionProvider>
+        <StatusBar style="light" />
+        <Navegacion />
+      </SesionProvider>
+    </SafeAreaProvider>
+  );
+}
+
+function Navegacion() {
+  const { haySesion } = useSesion();
+
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.fondo }, animation: 'fade' }}>
+      {/* Sin sesión solo existe Acceso; con sesión, todo lo demás. */}
+      <Stack.Protected guard={!haySesion}>
+        <Stack.Screen name="acceso" />
+      </Stack.Protected>
+      <Stack.Protected guard={haySesion}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="garage" options={{ animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="pista/[id]" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="reservar" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="escaner" options={{ animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="entorno" />
+      </Stack.Protected>
+    </Stack>
   );
 }

@@ -1,0 +1,37 @@
+[
+  {
+    "archivo": "01_CAB-01_valido.png",
+    "payload": "apexmotion://cabina?v=1&id=CAB-01&k=r7Qm2xV9pLk4TzW8nB3sHd",
+    "esperado": "Válido si tienes reserva activa en CAB-01"
+  },
+  {
+    "archivo": "02_CAB-02_valido.png",
+    "payload": "apexmotion://cabina?v=1&id=CAB-02&k=F5yUc8JqN1eXa6RtG0wMvP",
+    "esperado": "Válido si tienes reserva activa en CAB-02"
+  },
+  {
+    "archivo": "03_CAB-03_mantenimiento.png",
+    "payload": "apexmotion://cabina?v=1&id=CAB-03&k=Lb9Ze4Ks7Dh2Wq5Yj8Cn3T",
+    "esperado": "Firma correcta, cabina fuera de servicio"
+  },
+  {
+    "archivo": "04_CAB-02_firma_falsa.png",
+    "payload": "apexmotion://cabina?v=1&id=CAB-02&k=AAAAAAAAAAAAAAAAAAAAAA",
+    "esperado": "Debe rechazarse: firma no coincide"
+  },
+  {
+    "archivo": "05_CAB-99_inexistente.png",
+    "payload": "apexmotion://cabina?v=1&id=CAB-99&k=Qx3Vb7Nm1Ls9Pk5Hr2Tz8W",
+    "esperado": "Debe rechazarse: cabina no existe"
+  },
+  {
+    "archivo": "06_qr_ajeno_url.png",
+    "payload": "https://www.ibero.mx",
+    "esperado": "Debe rechazarse: no es de ApexMotion"
+  },
+  {
+    "archivo": "07_malformado.png",
+    "payload": "apexmotion://cabina?v=1&id=",
+    "esperado": "Debe rechazarse: faltan datos"
+  }
+]
