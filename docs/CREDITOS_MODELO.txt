@@ -1,0 +1,11 @@
+Modelo 3D: "2026 Mercedes W17"
+Autor: Dave Love SketchFab (@Tyler_Dave)
+Fuente: https://sketchfab.com/3d-models/2026-mercedes-w17-b806f1e70aa343219e7158169549b97b
+Licencia: Creative Commons Attribution 4.0 (CC BY 4.0) - https://creativecommons.org/licenses/by/4.0/
+
+Cambios hechos para esta app (16-nov-2026):
+- Malla simplificada de 267,690 a 93,571 triángulos (glTF Transform 4.5.1, simplify ratio 0.3).
+- Texturas reducidas a 1024 px como máximo y convertidas a WebP.
+- Geometría comprimida con meshopt (EXT_meshopt_compression). Tamaño: 30.9 MB -> 2.2 MB.
+
+La licencia cubre el modelo 3D; las marcas de equipo y patrocinadores de la decoración pertenecen a sus dueños. Uso académico, sin publicación en tiendas.
