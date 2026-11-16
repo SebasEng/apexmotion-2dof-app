@@ -32,7 +32,7 @@ export default function Entorno() {
     return (
       <SafeAreaView style={[estilos.raiz, estilos.contenido]}>
         <Cuerpo>No pudimos cargar tu entorno. Vuelve a escanear el QR de la cabina.</Cuerpo>
-        <Boton texto="Volver al paddock" variante="contorno" onPress={() => router.dismissTo('/(tabs)/index')} />
+        <Boton texto="Volver al paddock" variante="contorno" onPress={() => router.dismissTo('/(tabs)')} />
       </SafeAreaView>
     );
   }
@@ -61,7 +61,7 @@ export default function Entorno() {
         </View>
         <View style={estilos.botones}>
           <Boton texto="Ver mi monoplaza" onPress={() => router.push('/garage')} />
-          <Boton texto="Volver al paddock" variante="contorno" onPress={() => router.dismissTo('/(tabs)/index')} />
+          <Boton texto="Volver al paddock" variante="contorno" onPress={() => router.dismissTo('/(tabs)')} />
         </View>
       </View>
     </SafeAreaView>
