@@ -1,39 +1,45 @@
 import { Award, ChevronRight, FlaskConical, LogOut, type LucideIcon } from 'lucide-react-native';
+import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { Avatar } from '@/components/Avatar';
 import { Encabezado } from '@/components/ui/Encabezado';
 import { Pantalla } from '@/components/ui/Pantalla';
 import { Tarjeta } from '@/components/ui/Tarjeta';
 import { Cuerpo } from '@/components/ui/Texto';
-import { USUARIO_SIMULADO } from '@/data/simulados';
-import { useSesion } from '@/features/auth/SesionContext';
+import { useSesion, useUsuario } from '@/features/auth/SesionContext';
 import { colores, fuentes, radios, TAP_MIN } from '@/theme/tokens';
 
 export default function Perfil() {
   const { cerrarSesion } = useSesion();
+  const usuario = useUsuario();
+  const [saliendo, setSaliendo] = useState(false);
 
-  const salir = () => {
-    cerrarSesion().catch((e: unknown) => {
-      console.warn('[perfil] cerrar sesión falló', e);
+  const salir = async () => {
+    if (saliendo) return;
+    setSaliendo(true);
+    try {
+      await cerrarSesion(); // Stack.Protected regresa a Acceso al quedar sin sesión.
+    } catch (e: unknown) {
+      console.warn('[perfil] cerrar sesión falló', e instanceof Error ? e.name : e);
       Alert.alert('No se pudo cerrar sesión', 'Inténtalo de nuevo.');
-    });
+      setSaliendo(false);
+    }
   };
 
   return (
     <Pantalla>
       <Encabezado etiqueta="Cuenta" titulo="Perfil" conAtras={false} />
       <Tarjeta style={estilos.usuario}>
-        <View style={estilos.avatar}>
-          <Text style={estilos.iniciales}>{USUARIO_SIMULADO.iniciales}</Text>
-        </View>
+        <Avatar usuario={usuario} />
         <View style={estilos.flex}>
-          <Cuerpo style={estilos.nombre}>{USUARIO_SIMULADO.nombre}</Cuerpo>
-          <Cuerpo color={colores.textoSecundario}>{USUARIO_SIMULADO.correo}</Cuerpo>
+          <Cuerpo style={estilos.nombre}>{usuario.nombre}</Cuerpo>
+          <Cuerpo color={colores.textoSecundario} numberOfLines={1}>{usuario.correo}</Cuerpo>
         </View>
       </Tarjeta>
       <Fila icono={Award} texto="Créditos y licencias" nota="Fase 5" onPress={() => Alert.alert('Créditos', 'Disponible en la fase 5.')} />
       <Fila icono={FlaskConical} texto="Modo demo" nota="Fase 4" onPress={() => Alert.alert('Modo demo', 'Disponible en la fase 4.')} />
-      <Fila icono={LogOut} texto="Cerrar sesión" peligro onPress={salir} />
+      <Fila icono={LogOut} texto={saliendo ? 'Cerrando sesión…' : 'Cerrar sesión'} peligro onPress={salir} />
     </Pantalla>
   );
 }
@@ -54,16 +60,6 @@ function Fila({ icono: Icono, texto, nota, peligro, onPress }: FilaProps) {
 
 const estilos = StyleSheet.create({
   usuario: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  avatar: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    borderWidth: 3,
-    borderColor: colores.rojo,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iniciales: { fontFamily: fuentes.cuerpoBold, color: colores.texto, fontSize: 18 },
   flex: { flex: 1 },
   nombre: { fontFamily: fuentes.cuerpoSemi, fontSize: 18 },
   fila: {

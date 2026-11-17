@@ -5,20 +5,23 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { BotonGoogle } from '@/components/BotonGoogle';
 import { PlaceholderEscena3D } from '@/components/escena3d/PlaceholderEscena3D';
 import { Cifra, Cuerpo, Etiqueta, Titulo } from '@/components/ui/Texto';
+import { mensajeError } from '@/features/auth/errores';
 import { useSesion } from '@/features/auth/SesionContext';
 import { colores } from '@/theme/tokens';
 
 export default function Acceso() {
   const { iniciarSesion } = useSesion();
   const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const entrar = async () => {
+    if (cargando) return; // Un solo intento a la vez.
     setCargando(true);
-    try {
-      await iniciarSesion();
-    } finally {
-      setCargando(false);
-    }
+    setError(null);
+    const resultado = await iniciarSesion();
+    // Con éxito, Stack.Protected cambia de pantalla solo; aquí solo se maneja el error.
+    if (!resultado.ok) setError(mensajeError(resultado.error));
+    setCargando(false);
   };
 
   return (
@@ -39,6 +42,11 @@ export default function Acceso() {
       </View>
 
       <View style={estilos.pie}>
+        {error ? (
+          <View style={estilos.error} accessibilityLiveRegion="polite">
+            <Cuerpo color={colores.rojoTexto}>{error}</Cuerpo>
+          </View>
+        ) : null}
         <BotonGoogle onPress={entrar} cargando={cargando} />
         <Cuerpo color={colores.textoTerciario} style={estilos.nota}>
           Al continuar aceptas el aviso de privacidad.
@@ -56,5 +64,6 @@ const estilos = StyleSheet.create({
   textos: { gap: 10 },
   parrafo: { fontSize: 17, lineHeight: 25 },
   pie: { marginTop: 'auto', gap: 14 },
+  error: { padding: 14, borderRadius: 14, borderWidth: 1, borderColor: colores.rojo, backgroundColor: colores.rojoTinte },
   nota: { textAlign: 'center', fontSize: 13 },
 });

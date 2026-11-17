@@ -18,6 +18,39 @@ Escanea el QR con Expo Go (Android). Si el celular y la laptop no están en la m
 - Fase 0: verificación de compatibilidad ([docs/fase0-compatibilidad.md](docs/fase0-compatibilidad.md)) y subagente revisor en `.claude/agents/`.
 - Fase 1: esqueleto con expo-router, tema con los tokens del diseño y las 8 pantallas navegables con datos simulados (sesión simulada en memoria).
 - Fase 2: base de datos en Supabase con RLS, restricción de exclusión contra traslapes y RPC de check-in (12 pruebas SQL).
+- Fase 3: acceso con Google (OAuth web de Supabase con PKCE), sesión cifrada persistente y rutas protegidas.
+
+## Login con Google (cómo funciona y cómo configurarlo)
+
+Google nunca regresa a la app: regresa al callback HTTPS de Supabase, Supabase valida la identidad y luego abre la app con un `code` de un solo uso (PKCE). La app canjea ese `code` por una sesión con el `code_verifier` que guardó antes de abrir el navegador. Por eso funciona en Expo Go sin esquema propio.
+
+```
+App ──signInWithOAuth (PKCE)──► Supabase ──► Google (elegir cuenta)
+ ▲                                  │◄──────────┘ (callback HTTPS)
+ └── exp://…/--/auth/callback?code= ┘
+App ──exchangeCodeForSession(code)──► Supabase ──► sesión
+```
+
+Configuración (una sola vez):
+
+1. **Google Cloud** → selector de proyecto → *New project* (`ApexMotion Paddock`).
+2. **Google Auth Platform** (☰ → *APIs & Services* → *OAuth consent screen* → *Get started*): nombre de la app, correo de soporte, audiencia **External**.
+3. **Google Auth Platform → Audience**: estado **Testing**; en *Test users* → *Add users*, agrega tu cuenta y la de Sebas.
+4. **Google Auth Platform → Data Access** → *Add or remove scopes*: `openid`, `userinfo.email`, `userinfo.profile`.
+5. **Supabase → Authentication → Sign In / Providers → Google**: copia la *Callback URL* (`https://<ref>.supabase.co/auth/v1/callback`).
+6. **Google Auth Platform → Clients → Create client** → tipo **Web application** → en *Authorized redirect URIs* pega la URL del paso 5 → *Create*. No hace falta cliente Android ni SHA-1.
+7. **Supabase → Authentication → Sign In / Providers → Google**: activa el proveedor, pega el *Client ID* y el *Client Secret* del paso 6 y guarda. El Client Secret vive solo ahí: nunca en la app ni en Git.
+8. **Supabase → Authentication → URL Configuration → Redirect URLs** → *Add URL*: `exp://**` y `apexpaddock://**`.
+9. Copia `.env.example` como `.env`, pega la URL y la clave *publishable* (botón **Connect**) y reinicia con `npx expo start --clear`.
+
+> **`exp://**` es SOLO para desarrollo.** Acepta cualquier dirección de Expo Go (la IP de la laptop cambia, y con `--tunnel` es `exp://…exp.direct`). Antes de cualquier uso real se quita y se deja solo la URL exacta de la build (`apexpaddock://auth/callback`).
+
+Si el celular y la laptop no se ven en la red (Wi-Fi de la universidad con aislamiento), usa `npx expo start --tunnel`; `exp://**` también cubre esa URL.
+
+Problemas comunes:
+
+- **"Inicio cancelado" sin haber cancelado**: casi siempre falta `exp://**` en Redirect URLs. Supabase manda entonces al *Site URL* y la app nunca recibe el `code`. En desarrollo la consola muestra el `redirectTo` exacto.
+- **Pantalla roja "Configuración de Supabase inválida"**: falta `.env` o una variable. La app valida las claves al arrancar a propósito; en una build de producción esto cerraría la app, por eso `.env` se revisa antes de compilar.
 
 ## Base de datos (Supabase)
 

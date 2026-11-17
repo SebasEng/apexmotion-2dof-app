@@ -9,7 +9,8 @@ import { Tarjeta } from '@/components/ui/Tarjeta';
 import { Cifra, Cuerpo, Etiqueta, Titulo } from '@/components/ui/Texto';
 import { LucesSalida } from '@/features/checkin/LucesSalida';
 import { buscarPista, type CodigoPais } from '@/data/pistas';
-import { PROXIMA_RESERVA, USUARIO_SIMULADO } from '@/data/simulados';
+import { PROXIMA_RESERVA } from '@/data/simulados';
+import { useUsuario } from '@/features/auth/SesionContext';
 import { cuentaRegresiva, rangoHoras } from '@/lib/fechas';
 import { colores, fuentes } from '@/theme/tokens';
 
@@ -25,6 +26,7 @@ const COLORES_PAIS: Record<CodigoPais, [string, string, string]> = {
 // Fase 1: usa la reserva simulada. En la fase 4 recibe la reserva que devuelve `checkin_cabina`.
 export default function Entorno() {
   const reserva = PROXIMA_RESERVA;
+  const usuario = useUsuario();
   const pista = buscarPista(reserva.pistaId);
   const restante = useTiempoRestante(reserva.termina);
   const { width } = useWindowDimensions();
@@ -46,7 +48,7 @@ export default function Entorno() {
       </View>
       <View style={estilos.contenido}>
         <Etiqueta color={colores.verde}>Entorno personalizado · Listo</Etiqueta>
-        <Titulo tamano={44}>{`Bienvenido\na ${reserva.cabinaId}, ${USUARIO_SIMULADO.nombre}`}</Titulo>
+        <Titulo tamano={44}>{`Bienvenido\na ${reserva.cabinaId}, ${usuario.primerNombre}`}</Titulo>
         <LucesSalida />
         <Tarjeta style={estilos.mapa}>
           <TrazadoPista pistaId={pista.id} ancho={width - 90} modo="apagado" />

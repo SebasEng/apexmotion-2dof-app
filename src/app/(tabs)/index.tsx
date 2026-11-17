@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { ArrowRight, Bell, Calendar, Flag, ScanLine, type LucideIcon } from 'lucide-react-native';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
+import { Avatar } from '@/components/Avatar';
 import { Bandera } from '@/components/Bandera';
 import { PlaceholderEscena3D } from '@/components/escena3d/PlaceholderEscena3D';
 import { Boton } from '@/components/ui/Boton';
@@ -10,7 +11,8 @@ import { Pantalla } from '@/components/ui/Pantalla';
 import { Tarjeta } from '@/components/ui/Tarjeta';
 import { Cuerpo, Etiqueta, Titulo } from '@/components/ui/Texto';
 import { buscarPista } from '@/data/pistas';
-import { PROXIMA_RESERVA, USUARIO_SIMULADO } from '@/data/simulados';
+import { PROXIMA_RESERVA } from '@/data/simulados';
+import { useUsuario } from '@/features/auth/SesionContext';
 import { esHoy, rangoHoras, saludoSegunHora } from '@/lib/fechas';
 import { colores, fuentes, radios, TAP_MIN } from '@/theme/tokens';
 
@@ -29,14 +31,13 @@ export default function Paddock() {
 }
 
 function Cabecera() {
+  const usuario = useUsuario();
   return (
     <View style={estilos.cabecera}>
-      <View style={estilos.avatar}>
-        <Text style={estilos.iniciales}>{USUARIO_SIMULADO.iniciales}</Text>
-      </View>
+      <Avatar usuario={usuario} />
       <View style={estilos.saludo}>
         <Cuerpo color={colores.textoSecundario}>{saludoSegunHora()}</Cuerpo>
-        <Titulo tamano={30} style={estilos.sinMayus}>{`Hola, ${USUARIO_SIMULADO.nombre}`}</Titulo>
+        <Titulo tamano={30} style={estilos.sinMayus}>{`Hola, ${usuario.primerNombre}`}</Titulo>
       </View>
       <BotonIcono icono={Bell} etiqueta="Notificaciones" onPress={() => Alert.alert('Notificaciones', 'Sin avisos por ahora.')} />
     </View>
@@ -96,17 +97,6 @@ function AccesoRapido({ icono: Icono, texto, onPress }: { icono: LucideIcon; tex
 
 const estilos = StyleSheet.create({
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  avatar: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    borderWidth: 3,
-    borderColor: colores.rojo,
-    backgroundColor: colores.superficie,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iniciales: { fontFamily: fuentes.cuerpoBold, color: colores.texto, fontSize: 18 },
   saludo: { flex: 1 },
   sinMayus: { textTransform: 'none' },
   tarjetaCircuito: { gap: 14 },

@@ -17,10 +17,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     if (error) console.warn('[fuentes] error al cargar, se usan las del sistema', error);
-    if (listas || error) {
-      SplashScreen.hideAsync().catch((e: unknown) => console.warn('[splash] hideAsync falló', e));
-    }
-  }, [listas, error]);
+  }, [error]);
 
   // Si las fuentes fallan, la app sigue con las del sistema en vez de quedarse en blanco.
   if (!listas && !error) return null;
@@ -36,10 +33,19 @@ export default function RootLayout() {
 }
 
 function Navegacion() {
-  const { haySesion } = useSesion();
+  const { haySesion, cargando } = useSesion();
+
+  // La pantalla de carga se quita hasta saber si hay sesión guardada: así no parpadea Acceso.
+  useEffect(() => {
+    if (!cargando) SplashScreen.hideAsync().catch((e: unknown) => console.warn('[splash] hideAsync falló', e));
+  }, [cargando]);
+
+  if (cargando) return null;
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colores.fondo }, animation: 'fade' }}>
+      {/* Siempre accesible: recibe el deep link del login aunque todavía no haya sesión. */}
+      <Stack.Screen name="auth/callback" />
       {/* Sin sesión solo existe Acceso; con sesión, todo lo demás. */}
       <Stack.Protected guard={!haySesion}>
         <Stack.Screen name="acceso" />

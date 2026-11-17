@@ -13,7 +13,6 @@ export type ReservaSimulada = {
   termina: string;
 };
 
-export const USUARIO_SIMULADO = { nombre: 'Hernán', iniciales: 'HN', correo: 'usuario@ejemplo.com' } as const;
 
 export const CABINAS: readonly Cabina[] = [
   { id: 'CAB-01', estado: 'disponible' },
