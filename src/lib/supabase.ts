@@ -1,3 +1,6 @@
+// Debe ir antes que supabase-js: le da WebCrypto para que PKCE use S256 y aleatorio seguro.
+import '@/lib/cryptoWeb';
+
 import { createClient } from '@supabase/supabase-js';
 
 import { almacenamientoSeguro } from '@/lib/almacenamientoSeguro';
