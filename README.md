@@ -8,10 +8,10 @@ Expo SDK 58 · TypeScript estricto · expo-router · corre en **Expo Go**.
 
 ```bash
 npm install
-npx expo start
+npm run start:lan
 ```
 
-Escanea el QR con Expo Go (Android). Si el celular y la laptop no están en la misma red, usa `npx expo start --tunnel`.
+Escanea el QR con Expo Go (Android). `start:lan` es `npx expo start` con el host como nombre (`192-168-1-188.nip.io`) en lugar de la IP: Supabase rechaza URLs de regreso con IP, y sin esto el login con Google termina en `localhost:3000` (ver "Problemas comunes"). Si el celular y la laptop no están en la misma red, usa `npx expo start --tunnel`.
 
 ## Estado
 
@@ -49,7 +49,10 @@ Si el celular y la laptop no se ven en la red (Wi-Fi de la universidad con aisla
 
 Problemas comunes:
 
-- **"Inicio cancelado" sin haber cancelado**: casi siempre falta `exp://**` en Redirect URLs. Supabase manda entonces al *Site URL* y la app nunca recibe el `code`. En desarrollo la consola muestra el `redirectTo` exacto.
+- **El navegador se queda en `localhost:3000` después de elegir la cuenta**: Supabase no aceptó el `redirectTo` y mandó al *Site URL*. Dos causas:
+  1. Falta `exp://**` en Redirect URLs.
+  2. **El host es una IP.** Supabase rechaza `exp://192.168.1.188:8081/...` aunque `exp://**` esté en la lista (comprobado el 16-nov-2026: con `exp://host:8081/...` o `exp://abc.exp.direct/...` sí regresa). Por eso existe `npm run start:lan`, que usa `192-168-1-188.nip.io`, un DNS público que resuelve a la misma IP local. Alternativa: `npx expo start --tunnel`.
+- **"Inicio cancelado" sin haber cancelado**: mismas causas que el punto anterior. En desarrollo la consola muestra el `redirectTo` exacto: debe empezar con `exp://` seguido de un nombre, no de una IP.
 - **Pantalla roja "Configuración de Supabase inválida"**: falta `.env` o una variable. La app valida las claves al arrancar a propósito; en una build de producción esto cerraría la app, por eso `.env` se revisa antes de compilar.
 
 ## Base de datos (Supabase)
