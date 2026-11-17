@@ -1,5 +1,5 @@
 // Corre las migraciones, el seed y las pruebas de la fase 2 en PGlite, imitando Supabase.
-// Uso: npm run test:db  (no necesita Supabase ni Docker; PGlite es Postgres 17 en WASM)
+// Uso: npm run test:db  (no necesita Supabase ni Docker; PGlite es PostgreSQL 18.6 en WASM)
 import { PGlite } from '@electric-sql/pglite';
 import { btree_gist } from '@electric-sql/pglite/contrib/btree_gist';
 import { readdirSync, readFileSync } from 'node:fs';

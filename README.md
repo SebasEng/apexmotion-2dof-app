@@ -33,7 +33,7 @@ Escanea el QR con Expo Go. `start:lan` es `npx expo start` con el host como **no
 |---|---|
 | `npm run start:lan` | Servidor de desarrollo para Expo Go |
 | `npm test` | 50 pruebas de la lógica crítica (QR, candado de escaneo, disponibilidad, errores, calidad 3D, guardia de red) |
-| `npm run test:db` | 13 pruebas SQL con dos usuarios en PGlite (Postgres 17 en WASM, sin Docker) |
+| `npm run test:db` | 13 pruebas SQL con dos usuarios en PGlite (PostgreSQL 18.6 compilado a WASM, sin Docker) |
 | `npx tsc --noEmit` / `npx expo lint` / `npx expo-doctor` | Tipos, lint y salud del proyecto |
 
 ## Arquitectura
