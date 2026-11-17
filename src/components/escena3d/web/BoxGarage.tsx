@@ -15,6 +15,7 @@ const FONDO = -6;
 const FRENTE = 7.5;
 const ALTO = 3.6;
 const LARGO = FRENTE - FONDO;
+const LAMPARAS: readonly [number, number][] = [-3.5, 3.5].flatMap((x) => [-3, 0.5, 4].map((z) => [x, z] as [number, number]));
 
 /** Plataforma alargada con puntas en chaflán, como la marca del piso donde se estaciona el auto. */
 function plataforma(medioAncho: number, medioLargo: number, chaflan: number): Shape {
@@ -90,9 +91,10 @@ function Paredes() {
         <planeGeometry args={[ANCHO, LARGO]} />
         <meshStandardMaterial color={GRIS} roughness={0.9} />
       </mesh>
-      {[-3, 0.5, 4].map((z) => (
-        <mesh key={z} position={[0, ALTO - 0.03, z]}>
-          <boxGeometry args={[2.2, 0.04, 1.1]} />
+      {/* Paneles a los costados: la columna sobre el auto queda libre para la vista cenital. */}
+      {LAMPARAS.map(([x, z]) => (
+        <mesh key={`${x}${z}`} position={[x, ALTO - 0.03, z]}>
+          <boxGeometry args={[1.6, 0.04, 1.1]} />
           <meshStandardMaterial color="#FFFFFF" emissive="#FFFFFF" emissiveIntensity={2.2} />
         </mesh>
       ))}

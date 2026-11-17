@@ -1,0 +1,74 @@
+# Verificaciones automáticas — 2026-11-17 00:27
+
+## npx tsc --noEmit
+sin errores (exit 0)
+
+## npx expo lint
+exit 0
+
+## npx expo-doctor
+Running 20 checks on your project...
+20/20 checks passed. No issues detected!
+
+## npm test (lógica crítica, node --test)
+ℹ tests 50
+ℹ pass 50
+ℹ fail 0
+ℹ file                  | line % | branch % | funcs % | uncovered lines
+ℹ    calidad.ts         | 100.00 |   100.00 |  100.00 | 
+ℹ     guardiaRed.ts     |  42.42 |   100.00 |   33.33 | 9-12 19-33
+ℹ    candadoEscaneo.ts  | 100.00 |   100.00 |  100.00 | 
+ℹ    protocolo.ts       | 100.00 |   100.00 |  100.00 | 
+ℹ    disponibilidad.ts  | 100.00 |   100.00 |  100.00 | 
+ℹ    erroresReserva.ts  | 100.00 |    88.89 |  100.00 | 
+ℹ all files             |  91.24 |    98.55 |   90.00 | 
+
+## npm run test:db (SQL en PGlite)
+   OK 1: perfiles creados por trigger
+   OK 2: A crea y ve su reserva (user_id sale del JWT)
+   OK 4: reservas pegadas permitidas; duración distinta de 30/60 rechazada
+   OK 5: no se puede reservar CAB-03 (mantenimiento) ni en el pasado
+   OK 6: qr_key ilegible; id y estado sí
+   OK 6b: máximo 3 reservas activas y nunca dos cabinas a la vez
+   OK 6c: escanear antes de tiempo informa la próxima reserva de ESA cabina
+   OK 3: traslape entre dos usuarios rechazado por la restricción de exclusión (23P01)
+   OK 7: B no lee, no cancela ni suplanta a A; ve ocupado/libre sin datos personales
+   OK 8: modo demo valido → CAB-02 valido, CAB-01 ajena, CAB-03 mantenimiento, 4 QRs inválidos
+   OK 9: modo demo expirado → CAB-02 expirado; CAB-01 sin_reserva
+   OK 9b: la demo funciona con dos cuentas seguidas
+   OK 10: anon no lee tablas ni llama RPC
+TODAS LAS PRUEBAS PASARON
+reservas tras el rollback: 0
+
+## npm audit --omit=dev
+minimatch  7.0.0 - 11.0.0
+minimatch has potential denial of service via globparts amplification - https://github.com/advisories/GHSA-g3hv-75wg-m249
+node_modules/minimatch
+3 moderate severity vulnerabilities (todas vía @expo/fingerprint, herramienta de Expo; ninguna alta ni crítica)
+
+## Paquetes nativos vs Expo Go (node_modules/expo/bundledNativeModules.json)
+OK   @react-native-async-storage/async-storage 2.2.0  (Expo Go: 2.2.0)
+OK   expo-asset                                ~58.0.21  (Expo Go: ~58.0.21)
+OK   expo-auth-session                         ~58.0.18  (Expo Go: ~58.0.18)
+OK   expo-camera                               ~58.0.14  (Expo Go: ~58.0.14)
+OK   expo-constants                            ~58.0.16  (Expo Go: ~58.0.16)
+OK   expo-crypto                               ~58.0.8  (Expo Go: ~58.0.8)
+OK   expo-font                                 ~58.0.12  (Expo Go: ~58.0.12)
+OK   expo-image                                ~58.0.18  (Expo Go: ~58.0.18)
+OK   expo-linking                              ~58.0.17  (Expo Go: ~58.0.17)
+OK   expo-router                               ~58.0.31  (Expo Go: ~58.0.31)
+OK   expo-secure-store                         ~58.0.3  (Expo Go: ~58.0.3)
+OK   expo-splash-screen                        ~58.0.14  (Expo Go: ~58.0.14)
+OK   expo-status-bar                           ~58.0.5  (Expo Go: ~58.0.5)
+OK   expo-system-ui                            ~58.0.7  (Expo Go: ~58.0.7)
+OK   expo-web-browser                          ~58.0.8  (Expo Go: ~58.0.8)
+OK   react                                     19.3.0  (Expo Go: 19.3.0)
+OK   react-dom                                 19.3.0  (Expo Go: 19.3.0)
+OK   react-native                              0.88.1  (Expo Go: 0.88.1)
+OK   react-native-gesture-handler              ~3.3.0  (Expo Go: ~3.3.0)
+OK   react-native-reanimated                   4.7.1  (Expo Go: 4.7.1)
+OK   react-native-safe-area-context            ~5.11.1  (Expo Go: ~5.11.1)
+OK   react-native-screens                      ~4.30.1  (Expo Go: ~4.30.1)
+OK   react-native-svg                          15.16.0  (Expo Go: 15.16.0)
+OK   react-native-web                          ~0.21.4  (Expo Go: ~0.21.4)
+OK   react-native-worklets                     0.13.0  (Expo Go: 0.13.0)
