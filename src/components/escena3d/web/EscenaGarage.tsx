@@ -1,5 +1,5 @@
 // Lado WEB. Box profesional: piso, paredes, tiras de luz emisivas y cámara con 6 perspectivas.
-import { CameraControls, Line } from '@react-three/drei';
+import { CameraControls } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import CameraControlsImpl from 'camera-controls';
 import { useEffect, useRef, useState } from 'react';
@@ -7,6 +7,7 @@ import type { Group } from 'three';
 
 import { ENCUADRE_ENTRADA, ENCUADRES } from '../camaras';
 import type { Calidad, Vista } from '../tipos';
+import { BoxGarage } from './BoxGarage';
 import { Estudio } from './Estudio';
 import { Monoplaza } from './Monoplaza';
 
@@ -58,7 +59,7 @@ export function EscenaGarage({ vista, calidad, onListo, onError }: Props) {
 
   return (
     <>
-      <color attach="background" args={['#0C0D10']} />
+      <color attach="background" args={['#1A1C21']} />
       <CameraControls
         ref={controles}
         maxPolarAngle={POLAR_MAX}
@@ -69,45 +70,10 @@ export function EscenaGarage({ vista, calidad, onListo, onError }: Props) {
         mouseButtons={RATON}
       />
       <Estudio calidad={calidad} sombraDinamica={enMovimiento} />
-      <Box />
+      <BoxGarage />
       <group ref={auto} position={[0, 0, entradaVista && !enMovimiento ? 0 : Z_ENTRADA]}>
         <Monoplaza largo={LARGO_AUTO} onListo={onListo} onError={onError} />
       </group>
     </>
-  );
-}
-
-const AMARILLO = '#FFC629';
-
-function Box() {
-  const marco: [number, number, number][] = [[-1.6, 0.01, -3], [1.6, 0.01, -3], [1.6, 0.01, 3], [-1.6, 0.01, 3], [-1.6, 0.01, -3]];
-  return (
-    <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[16, 20]} />
-        <meshStandardMaterial color="#2A2E36" roughness={0.5} metalness={0.3} />
-      </mesh>
-      <Line points={marco} color={AMARILLO} lineWidth={2} dashed dashSize={0.35} gapSize={0.25} />
-      <mesh position={[0, 3, -5]}>
-        <planeGeometry args={[16, 6]} />
-        <meshStandardMaterial color="#1C1F25" roughness={0.85} />
-      </mesh>
-      {[-5, 5].map((x) => (
-        <mesh key={x} position={[x, 3, 0]} rotation={[0, x < 0 ? Math.PI / 2 : -Math.PI / 2, 0]}>
-          <planeGeometry args={[20, 6]} />
-          <meshStandardMaterial color="#1C1F25" roughness={0.85} />
-        </mesh>
-      ))}
-      {[-1.2, 1.2].map((x) => (
-        <mesh key={x} position={[x, 4.2, 0]}>
-          <boxGeometry args={[0.12, 0.06, 7]} />
-          <meshStandardMaterial color="#FFFFFF" emissive="#FFFFFF" emissiveIntensity={3} />
-        </mesh>
-      ))}
-      <mesh position={[0, 2.6, -4.95]}>
-        <boxGeometry args={[6, 0.08, 0.04]} />
-        <meshStandardMaterial color="#D40000" emissive="#D40000" emissiveIntensity={2.5} />
-      </mesh>
-    </group>
   );
 }
