@@ -4,7 +4,7 @@ import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
 import { Bandera } from '@/components/Bandera';
-import { PlaceholderEscena3D } from '@/components/escena3d/PlaceholderEscena3D';
+import { VistaEscena3D } from '@/components/escena3d/VistaEscena3D';
 import { Boton } from '@/components/ui/Boton';
 import { BotonIcono } from '@/components/ui/BotonIcono';
 import { Pantalla } from '@/components/ui/Pantalla';
@@ -52,7 +52,7 @@ function TarjetaCircuito() {
         <Etiqueta color={colores.textoSecundario}>Vista superior · En pista</Etiqueta>
         <Etiqueta color={colores.rojoTexto}>● Live</Etiqueta>
       </View>
-      <PlaceholderEscena3D escena="circuito" detalle="isométrica" style={estilos.escena} />
+      <VistaEscena3D escena="circuito" style={estilos.escena} />
       <View style={estilos.filaEntre}>
         <View>
           <Titulo tamano={28} style={estilos.sinMayus}>Monoplaza ’26</Titulo>
@@ -121,7 +121,7 @@ const estilos = StyleSheet.create({
   saludo: { flex: 1 },
   sinMayus: { textTransform: 'none' },
   tarjetaCircuito: { gap: 14 },
-  escena: { minHeight: 220 },
+  escena: { height: 230, borderRadius: 16 },
   filaEntre: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   gap: { gap: 14 },
   filaPista: { flexDirection: 'row', alignItems: 'center', gap: 14 },

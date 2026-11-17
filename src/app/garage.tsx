@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { PlaceholderEscena3D } from '@/components/escena3d/PlaceholderEscena3D';
+import { VistaEscena3D } from '@/components/escena3d/VistaEscena3D';
 import type { Vista } from '@/components/escena3d/tipos';
 import { Boton } from '@/components/ui/Boton';
 import { BotonIcono } from '@/components/ui/BotonIcono';
@@ -37,7 +37,7 @@ export default function Garage() {
   return (
     <SafeAreaView edges={['top']} style={estilos.raiz}>
       <View style={estilos.escena}>
-        <PlaceholderEscena3D escena="garage" detalle={vista} style={estilos.escenaCaja} />
+        <VistaEscena3D escena="garage" vista={vista} interactiva style={estilos.escenaCaja} />
         <BotonIcono icono={ArrowLeft} etiqueta="Regresar" onPress={() => router.back()} style={estilos.atras} />
         <Cifra color={colores.textoSecundario} style={estilos.box}>BOX 02</Cifra>
       </View>

@@ -58,6 +58,7 @@ function Navegacion() {
         <Stack.Screen name="escaner" options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="entorno" />
         <Stack.Screen name="demo" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="creditos" options={{ animation: 'slide_from_right' }} />
       </Stack.Protected>
     </Stack>
   );

@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react-native';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Bandera } from '@/components/Bandera';
-import { PlaceholderEscena3D } from '@/components/escena3d/PlaceholderEscena3D';
+import { VistaEscena3D } from '@/components/escena3d/VistaEscena3D';
 import { COLORES_SECTOR, TrazadoPista } from '@/components/TrazadoPista';
 import { Boton } from '@/components/ui/Boton';
 import { BotonIcono } from '@/components/ui/BotonIcono';
@@ -51,7 +51,7 @@ export default function DetallePista() {
           <Etiqueta color={colores.textoSecundario}>Pit lane · Salida del garage</Etiqueta>
           <Etiqueta color={colores.verde}>Listo</Etiqueta>
         </View>
-        <PlaceholderEscena3D escena="pitlane" detalle="salida del garage" />
+        <VistaEscena3D escena="pitlane" style={estilos.pitlane} />
       </Tarjeta>
     </Pantalla>
   );
@@ -101,6 +101,7 @@ const estilos = StyleSheet.create({
   itemLeyenda: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   raya: { width: 16, height: 4, borderRadius: 2 },
   datos: { flexDirection: 'row', gap: 10 },
+  pitlane: { height: 200, borderRadius: 14 },
   dato: { flex: 1, gap: 8 },
   valor: { textTransform: 'none', fontFamily: fuentes.tituloBold },
 });

@@ -35,7 +35,9 @@ if (!elegida) {
 const host = `${elegida.ip.replace(/\./g, '-')}.nip.io`;
 console.log(`[lan] ${elegida.nombre}: ${elegida.ip} → Expo Go usará ${host}`);
 
-const hijo = spawn('npx', ['expo', 'start', ...process.argv.slice(2)], {
+// Un solo string de comando (shell: true con arreglo de argumentos está deprecado en Node 26).
+const comando = ['npx expo start', ...process.argv.slice(2)].join(' ');
+const hijo = spawn(comando, {
   stdio: 'inherit',
   shell: true,
   env: { ...process.env, REACT_NATIVE_PACKAGER_HOSTNAME: host },

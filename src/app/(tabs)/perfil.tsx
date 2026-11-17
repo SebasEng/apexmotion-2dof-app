@@ -43,7 +43,7 @@ export default function Perfil() {
           </View>
         </Tarjeta>
       </Pressable>
-      <Fila icono={Award} texto="Créditos y licencias" nota="Fase 5" onPress={() => Alert.alert('Créditos', 'Disponible en la fase 5.')} />
+      <Fila icono={Award} texto="Créditos y licencias" onPress={() => router.push('/creditos')} />
       <Fila icono={LogOut} texto={saliendo ? 'Cerrando sesión…' : 'Cerrar sesión'} peligro onPress={salir} />
     </Pantalla>
   );

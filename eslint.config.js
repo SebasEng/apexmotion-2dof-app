@@ -7,4 +7,10 @@ module.exports = defineConfig([
   {
     ignores: ['dist/*'],
   },
+  {
+    // Las escenas de react-three-fiber usan props de three.js (args, attach, position, roughness…)
+    // que la regla de React DOM no conoce. Se desactiva solo en los archivos 3D.
+    files: ['src/components/escena3d/**/*.tsx'],
+    rules: { 'react/no-unknown-property': 'off' },
+  },
 ]);

@@ -20,6 +20,7 @@ Escanea el QR con Expo Go (Android). `start:lan` es `npx expo start` con el host
 - Fase 2: base de datos en Supabase con RLS, restricción de exclusión contra traslapes y RPC de check-in (12 pruebas SQL).
 - Fase 3: acceso con Google (OAuth web de Supabase con PKCE), sesión cifrada persistente y rutas protegidas.
 - Fase 4: reservas conectadas a Supabase, escáner QR con expo-camera (una lectura = una llamada), Entorno listo con datos reales y Modo demo oculto (mantén presionada tu tarjeta en Perfil).
+- Fase 5: 3D con un DOM component de Expo (three + react-three-fiber + drei): plataforma giratoria, circuito isométrico, garage con 6 perspectivas y salida por el pit lane; calidad adaptativa por FPS; pantalla de Créditos.
 
 ## Login con Google (cómo funciona y cómo configurarlo)
 
@@ -55,6 +56,17 @@ Problemas comunes:
   2. **El host es una IP.** Supabase rechaza `exp://192.168.1.188:8081/...` aunque `exp://**` esté en la lista (comprobado el 16-nov-2026: con `exp://host:8081/...` o `exp://abc.exp.direct/...` sí regresa). Por eso existe `npm run start:lan`, que usa `192-168-1-188.nip.io`, un DNS público que resuelve a la misma IP local. Alternativa: `npx expo start --tunnel`.
 - **"Inicio cancelado" sin haber cancelado**: mismas causas que el punto anterior. En desarrollo la consola muestra el `redirectTo` exacto: debe empezar con `exp://` seguido de un nombre, no de una IP.
 - **Pantalla roja "Configuración de Supabase inválida"**: falta `.env` o una variable. La app valida las claves al arrancar a propósito; en una build de producción esto cerraría la app, por eso `.env` se revisa antes de compilar.
+
+## 3D (DOM component)
+
+`src/components/escena3d/Escena3D.tsx` lleva la directiva `'use dom'`: corre en un WebView dentro de Expo Go con three, @react-three/fiber y drei. El lado nativo (`VistaEscena3D.tsx`) le pasa props serializables (`escena`, `vista`, `autoRotar`, `calidad`) y recibe tres acciones (`onListo`, `onFps`, `onError`) que valida antes de usarlas.
+
+- El modelo `assets/models/car.glb` (W17, CC BY 4.0, ver Créditos) viaja dentro del paquete: Metro lo trata como asset (`metro.config.js`) y se carga con `require()`. `useGLTF` usa meshopt y tiene Draco desactivado, así que no se descarga nada de internet; en el navegador se comprobó que la escena solo pide el bundle y el `.glb`.
+- Calidad adaptativa: si dos reportes seguidos (≈ 4 s) bajan de 30 fps, pasa de alta a media y luego a baja (DPR 1, sin sombras de contacto ni antialiasing). Nunca vuelve a subir. El contador de FPS solo aparece en desarrollo.
+- Si `metro.config.js` cambia, reinicia el servidor (`npm run start:lan -- --clear`): Metro solo lee su configuración al arrancar.
+- Regla: nada de `react-native`, `react-native-svg` ni `lucide` dentro de `escena3d/web` o `Escena3D.tsx`; romperían el bundle web.
+- Seguridad del túnel: `@expo/dom-webview` no admite `onShouldStartLoadWithRequest` ni `originWhitelist`, así que `web/guardiaRed.ts` solo deja pedir recursos del mismo origen, `blob:`, `data:` y `file:`, y anula `window.open`. Las URLs de CDN que trae el código de drei (Draco, presets de HDRI, textos) no se usan y, si algo las pidiera, quedarían bloqueadas (probado).
+- Rendimiento: cada escena se monta solo con su pantalla enfocada (un solo contexto WebGL a la vez); la calidad estable se recuerda entre visitas; el medidor descarta pausas de más de 250 ms para no bajar la calidad por error.
 
 ## Pruebas
 
