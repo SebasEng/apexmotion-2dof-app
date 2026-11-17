@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } fro
 
 import { Cuerpo } from '@/components/ui/Texto';
 import type { Cabina } from '@/features/reservas/api';
-import type { EstadoSlot } from '@/features/reservas/disponibilidad';
 import { diaCorto } from '@/lib/fechas';
 import { colores, fuentes, radios, TAP_MIN } from '@/theme/tokens';
 
@@ -47,25 +46,6 @@ export function SelectorDias({ dias, indice, onCambio }: { dias: Date[]; indice:
   );
 }
 
-type SelectorHorasProps = { horas: readonly string[]; seleccion: string | null; estadoDe: (h: string) => EstadoSlot; onCambio: (h: string) => void };
-
-export function SelectorHoras({ horas, seleccion, estadoDe, onCambio }: SelectorHorasProps) {
-  return (
-    <View style={estilos.rejilla}>
-      {horas.map((h) => {
-        const estado = estadoDe(h);
-        const libre = estado === 'libre';
-        const etiqueta = libre ? h : `${h}, ${estado === 'ocupado' ? 'ocupado' : 'ya pasó'}`;
-        return (
-          <Opcion key={h} activa={h === seleccion && libre} deshabilitada={!libre} onPress={() => onCambio(h)} estilo={estilos.hora} etiqueta={etiqueta}>
-            <Text style={[estilos.horaTexto, h === seleccion && libre && estilos.textoActivo, !libre && estilos.tachado]}>{h}</Text>
-          </Opcion>
-        );
-      })}
-    </View>
-  );
-}
-
 export function FilaCabina({ cabina, activa, onPress }: { cabina: Cabina; activa: boolean; onPress: () => void }) {
   const enMantenimiento = cabina.estado === 'mantenimiento';
   const colorEstado = activa ? colores.blanco : enMantenimiento ? colores.textoSecundario : colores.verde;
@@ -81,7 +61,6 @@ const estilos = StyleSheet.create({
   seccion: { gap: 10 },
   subtitulo: { fontFamily: fuentes.cuerpoSemi },
   fila: { flexDirection: 'row', gap: 8 },
-  rejilla: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   opcion: {
     minHeight: TAP_MIN + 4,
     borderRadius: radios.md,
@@ -97,9 +76,6 @@ const estilos = StyleSheet.create({
   diaSemana: { fontFamily: fuentes.cuerpo, fontSize: 14, color: colores.texto },
   diaNumero: { fontFamily: fuentes.titulo, fontSize: 26, color: colores.texto },
   textoActivo: { color: colores.blanco },
-  hora: { width: '23%', flexGrow: 1 },
-  horaTexto: { fontFamily: fuentes.mono, fontSize: 16, color: colores.texto },
-  tachado: { textDecorationLine: 'line-through', color: colores.textoTerciario },
   cabina: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 18, minHeight: TAP_MIN + 16 },
   cabinaId: { fontFamily: fuentes.monoBold, fontSize: 18, color: colores.texto },
   atenuado: { color: colores.textoTerciario },

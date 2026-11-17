@@ -9,15 +9,15 @@ import { Segmentado } from '@/components/ui/Segmentado';
 import { Cifra, Cuerpo } from '@/components/ui/Texto';
 import { buscarPista, PISTAS } from '@/data/pistas';
 import { useConfirmarReserva } from '@/features/reservas/useConfirmarReserva';
-import { estadoDeHorario } from '@/features/reservas/disponibilidad';
-import { FilaCabina, Seccion, SelectorDias, SelectorHoras } from '@/features/reservas/SelectoresReserva';
+import { estadoDeHorario, inicioAhora } from '@/features/reservas/disponibilidad';
+import { HORA_APERTURA, SelectorHoraInicio } from '@/features/reservas/SelectorHoraInicio';
+import { FilaCabina, Seccion, SelectorDias } from '@/features/reservas/SelectoresReserva';
 import { useDisponibilidad } from '@/features/reservas/useDisponibilidad';
 import { diaCorto, mesCorto, mesLargo, proximosDias } from '@/lib/fechas';
 import { colores, fuentes } from '@/theme/tokens';
 
 type Duracion = '30' | '60';
 const DIAS_VISIBLES = 5;
-const HORARIOS = ['16:00', '16:30', '17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30'] as const;
 const DURACIONES: readonly { valor: Duracion; texto: string }[] = [
   { valor: '30', texto: '30 min' },
   { valor: '60', texto: '60 min' },
@@ -32,14 +32,15 @@ export default function Reservar() {
   const [cabinaSel, setCabinaSel] = useState('CAB-01');
   const [duracion, setDuracion] = useState<Duracion>('30');
   const dia = dias[diaIdx];
-  const { cargando, error, cabinas, ocupados, recargar } = useDisponibilidad(dia);
+  const { cargando, error, cabinas, ocupados, consultadoEn: ahora, recargar } = useDisponibilidad(dia);
   const { enviando, confirmar } = useConfirmarReserva(recargar);
 
   const minutos = Number(duracion);
-  const estadoDe = useMemo(() => {
-    const ahora = new Date();
-    return (h: string) => estadoDeHorario({ dia, hora: h, minutos, cabinaId: cabinaSel, ocupados, ahora });
-  }, [dia, minutos, cabinaSel, ocupados]);
+  const esHoy = diaIdx === 0;
+  const estadoDe = useMemo(
+    () => (h: string) => estadoDeHorario({ dia, hora: h, minutos, cabinaId: cabinaSel, ocupados, ahora }),
+    [dia, minutos, cabinaSel, ocupados, ahora],
+  );
   // Con error de carga no se ofrece reservar: la disponibilidad mostrada podría ser vieja.
   const seleccionValida = !error && hora !== null && estadoDe(hora) === 'libre';
   const alConfirmar = () => {
@@ -69,7 +70,16 @@ export default function Reservar() {
       {error ? <Aviso texto={error} onReintentar={recargar} /> : null}
       <Seccion titulo="Hora de inicio">
         {cargando ? <ActivityIndicator color={colores.rojoTexto} /> : null}
-        {!cargando && !error ? <SelectorHoras horas={HORARIOS} seleccion={hora} estadoDe={estadoDe} onCambio={setHora} /> : null}
+        {!cargando && !error ? (
+          <SelectorHoraInicio
+            key={dia.toISOString()}
+            inicioAhora={esHoy ? inicioAhora(ahora) : null}
+            horaMinima={esHoy ? ahora.getHours() : HORA_APERTURA}
+            seleccion={hora}
+            estadoDe={estadoDe}
+            onCambio={setHora}
+          />
+        ) : null}
       </Seccion>
       <Seccion titulo="Cabina">
         {cabinas.map((c) => (

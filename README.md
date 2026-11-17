@@ -67,7 +67,7 @@ npm run test:db   # 12 pruebas SQL con dos usuarios en PGlite
 
 ## Base de datos (Supabase)
 
-Migraciones en `supabase/migrations/` (correr en orden), datos en `supabase/seed.sql` y pruebas en `supabase/tests/pruebas_fase2.sql`.
+Migraciones en `supabase/migrations/` (correr en orden; si ya corriste las 6 primeras, solo pega la nueva `20261117090000_checkin_proxima_reserva.sql`), datos en `supabase/seed.sql` y pruebas en `supabase/tests/pruebas_fase2.sql`.
 
 | Tabla | Qué guarda | Quién la lee |
 |---|---|---|
@@ -84,6 +84,8 @@ Reglas que impone la base de datos (no la app):
 - Cada usuario tiene como máximo 3 reservas activas a futuro (`AX001`) y nunca dos cabinas a la vez (`AX002`).
 - Solo 30 o 60 minutos, no en el pasado, a 14 días como máximo y nunca en una cabina en mantenimiento.
 - El check-in responde en este orden: `valido` (se acepta llegar 10 min antes) → `expirado` (tu reserva terminó hace menos de 2 h) → `ajena` → `sin_reserva`. Una cabina inexistente y una firma falsa dan el mismo `invalido`, para no revelar qué cabinas existen.
+- Si escaneas antes de tu horario, `sin_reserva` incluye `proxima` (inicio, fin y hora en que abre el check-in) de tu siguiente reserva en ESA cabina. Por prioridad, `expirado` y `ajena` ganan sobre ese aviso.
+- Horarios: cualquier inicio de 07:00 a 23:45 en cuartos de hora, o "Ahora" (redondeado a 5 min); duración fija de 30 o 60 min.
 
 Pruebas: `npm run test:db` corre las migraciones y las 12 pruebas en PGlite (Postgres 17 en WASM), sin Docker ni conexión. Las mismas pruebas se pueden pegar en el SQL Editor de Supabase.
 

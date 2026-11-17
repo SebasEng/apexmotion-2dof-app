@@ -29,12 +29,19 @@ const ReservaRespuesta = z.object({
 
 const CabinaId = z.string().regex(/^CAB-\d{2}$/);
 
+// Reserva futura propia en esa cabina (solo llega con sin_reserva).
+const ProximaRespuesta = z.object({
+  inicia: z.iso.datetime({ offset: true }),
+  termina: z.iso.datetime({ offset: true }),
+  abre_checkin: z.iso.datetime({ offset: true }),
+});
+
 /** Respuesta de la RPC validada DESPUÉS de la red. Cualquier forma inesperada se trata como inválida. */
 export const EsquemaRespuestaCheckin = z.discriminatedUnion('estado', [
   z.object({ estado: z.literal('valido'), cabina_id: CabinaId, reserva: ReservaRespuesta, pista: PistaRespuesta }),
   z.object({ estado: z.literal('expirado'), cabina_id: CabinaId }),
   z.object({ estado: z.literal('ajena'), cabina_id: CabinaId }),
-  z.object({ estado: z.literal('sin_reserva'), cabina_id: CabinaId }),
+  z.object({ estado: z.literal('sin_reserva'), cabina_id: CabinaId, proxima: ProximaRespuesta.nullish() }),
   z.object({ estado: z.literal('mantenimiento'), cabina_id: CabinaId }),
   z.object({ estado: z.literal('invalido') }),
 ]);

@@ -66,3 +66,29 @@ describe('interpretarRespuesta (después de la red)', () => {
     for (const r of raros) assert.deepEqual(interpretarRespuesta(r), { estado: 'invalido' });
   });
 });
+
+describe('sin_reserva con próxima reserva', () => {
+  it('acepta la reserva futura que informa el servidor', () => {
+    // Arrange
+    const datos = {
+      estado: 'sin_reserva',
+      cabina_id: 'CAB-01',
+      proxima: { inicia: '2026-11-18T00:00:00+00:00', termina: '2026-11-18T00:30:00+00:00', abre_checkin: '2026-11-17T23:50:00+00:00' },
+    };
+    // Act
+    const r = interpretarRespuesta(datos);
+    // Assert
+    assert.equal(r.estado, 'sin_reserva');
+    assert.equal(r.estado === 'sin_reserva' ? r.proxima?.inicia : null, '2026-11-18T00:00:00+00:00');
+  });
+
+  it('proxima null (sin reservas futuras) también es válida', () => {
+    const r = interpretarRespuesta({ estado: 'sin_reserva', cabina_id: 'CAB-01', proxima: null });
+    assert.equal(r.estado, 'sin_reserva');
+  });
+
+  it('una proxima mal formada invalida toda la respuesta', () => {
+    const r = interpretarRespuesta({ estado: 'sin_reserva', cabina_id: 'CAB-01', proxima: { inicia: 'mañana' } });
+    assert.deepEqual(r, { estado: 'invalido' });
+  });
+});

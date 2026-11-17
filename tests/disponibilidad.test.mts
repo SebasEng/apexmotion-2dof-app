@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { estadoDeHorario, proximaReserva, rangoDeHorario, seTraslapan } from '../src/features/reservas/disponibilidad.ts';
+import { aHorario, estadoDeHorario, inicioAhora, proximaReserva, rangoDeHorario, seTraslapan } from '../src/features/reservas/disponibilidad.ts';
 
 const DIA = new Date(2026, 10, 17); // 17-nov-2026, hora local
 const ANTES_DEL_DIA = new Date(2026, 10, 16, 12, 0);
@@ -84,5 +84,38 @@ describe('proximaReserva', () => {
     const lista = [r('b', 'activa', 9, 10), r('a', 'activa', 8, 9)];
     assert.equal(proximaReserva(lista, new Date(2026, 10, 17, 12, 0)), null);
     assert.deepEqual(lista.map((x) => x.id), ['b', 'a']);
+  });
+});
+
+describe('inicioAhora', () => {
+  it('redondea hacia arriba al siguiente múltiplo de 5 min', () => {
+    // Arrange
+    const ahora = new Date(2026, 10, 17, 18, 2, 30);
+    // Act
+    const inicio = inicioAhora(ahora);
+    // Assert
+    assert.equal(inicio, '18:05');
+  });
+
+  it('si ya es múltiplo exacto (sin segundos) no se mueve', () => {
+    assert.equal(inicioAhora(new Date(2026, 10, 17, 18, 5, 0)), '18:05');
+  });
+
+  it('cruza de hora correctamente', () => {
+    assert.equal(inicioAhora(new Date(2026, 10, 17, 18, 58, 10)), '19:00');
+  });
+
+  it('null si el redondeo cae en el día siguiente', () => {
+    assert.equal(inicioAhora(new Date(2026, 10, 17, 23, 57)), null);
+  });
+
+  it('aHorario rellena con ceros', () => {
+    assert.equal(aHorario(7, 0), '07:00');
+  });
+});
+
+describe('inicioAhora con milisegundos', () => {
+  it('18:05:00.400 ya pasó el 18:05: redondea a 18:10', () => {
+    assert.equal(inicioAhora(new Date(2026, 10, 17, 18, 5, 0, 400)), '18:10');
   });
 });

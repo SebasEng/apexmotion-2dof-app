@@ -108,6 +108,21 @@ do $$ begin
   raise notice 'OK 6b: máximo 3 reservas activas y nunca dos cabinas a la vez';
 end $$;
 
+-- A tiene reserva MAÑANA en CAB-01 y escanea hoy: sin_reserva, pero informando cuándo es.
+do $$ declare v_r jsonb; begin
+  v_r := public.checkin_cabina('apexmotion://cabina?v=1&id=CAB-01&k=r7Qm2xV9pLk4TzW8nB3sHd');
+  if v_r ->> 'estado' <> 'sin_reserva' then raise exception 'FALLÓ: esperaba sin_reserva, dio %', v_r ->> 'estado'; end if;
+  if (v_r -> 'proxima' ->> 'inicia')::timestamptz <> date_trunc('hour', now()) + interval '1 day' then
+    raise exception 'FALLÓ: proxima no trae la reserva de mañana: %', v_r -> 'proxima';
+  end if;
+  -- En CAB-02 A tiene otra reserva a 3 días: se informa la de CAB-02, nunca la de otra cabina.
+  v_r := public.checkin_cabina('apexmotion://cabina?v=1&id=CAB-02&k=F5yUc8JqN1eXa6RtG0wMvP');
+  if (v_r -> 'proxima' ->> 'inicia')::timestamptz <> date_trunc('hour', now()) + interval '3 days' then
+    raise exception 'FALLÓ: proxima de CAB-02 incorrecta: %', v_r -> 'proxima';
+  end if;
+  raise notice 'OK 6c: escanear antes de tiempo informa la próxima reserva de ESA cabina';
+end $$;
+
 -- ===================== Usuario B =====================
 select set_config('request.jwt.claims', '{"sub": "aaaaaaaa-0000-4000-8000-000000000002", "role": "authenticated"}', true);
 
@@ -188,6 +203,10 @@ do $$ begin
   -- El bloqueo demo de CAB-01 se limpió: ahora B no tiene nada ahí.
   if public.checkin_cabina('apexmotion://cabina?v=1&id=CAB-01&k=r7Qm2xV9pLk4TzW8nB3sHd') ->> 'estado' <> 'sin_reserva' then
     raise exception 'FALLÓ: CAB-01 debía dar sin_reserva';
+  end if;
+  -- B no tiene reservas futuras en CAB-01 (las de A existen, pero no deben filtrarse).
+  if jsonb_typeof(public.checkin_cabina('apexmotion://cabina?v=1&id=CAB-01&k=r7Qm2xV9pLk4TzW8nB3sHd') -> 'proxima') <> 'null' then
+    raise exception 'FALLÓ: B recibió una proxima que no es suya';
   end if;
   raise notice 'OK 9: modo demo expirado → CAB-02 expirado; CAB-01 sin_reserva';
 end $$;
