@@ -11,6 +11,7 @@
     "aes-js": "^3.1.2",
     "expo": "~58.0.25",
     "expo-auth-session": "~58.0.18",
+    "expo-camera": "~58.0.14",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.8",
     "expo-font": "~58.0.12",
@@ -52,7 +53,8 @@
     "typecheck": "tsc --noEmit",
     "doctor": "expo-doctor",
     "test:db": "node supabase/tests/correr-local.mjs supabase",
-    "start:lan": "node scripts/iniciar-lan.mjs"
+    "start:lan": "node scripts/iniciar-lan.mjs",
+    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-test-coverage --test-coverage-include=src/features/**/*.ts tests/"
   },
   "private": true
 }

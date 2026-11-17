@@ -1,4 +1,5 @@
-import { Award, ChevronRight, FlaskConical, LogOut, type LucideIcon } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { Award, ChevronRight, LogOut, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -9,6 +10,8 @@ import { Tarjeta } from '@/components/ui/Tarjeta';
 import { Cuerpo } from '@/components/ui/Texto';
 import { useSesion, useUsuario } from '@/features/auth/SesionContext';
 import { colores, fuentes, radios, TAP_MIN } from '@/theme/tokens';
+
+const MS_PRESION_DEMO = 1200;
 
 export default function Perfil() {
   const { cerrarSesion } = useSesion();
@@ -30,15 +33,17 @@ export default function Perfil() {
   return (
     <Pantalla>
       <Encabezado etiqueta="Cuenta" titulo="Perfil" conAtras={false} />
-      <Tarjeta style={estilos.usuario}>
-        <Avatar usuario={usuario} />
-        <View style={estilos.flex}>
-          <Cuerpo style={estilos.nombre}>{usuario.nombre}</Cuerpo>
-          <Cuerpo color={colores.textoSecundario} numberOfLines={1}>{usuario.correo}</Cuerpo>
-        </View>
-      </Tarjeta>
+      {/* Mantener presionada la tarjeta abre el Modo demo (pantalla oculta). */}
+      <Pressable onLongPress={() => router.push('/demo')} delayLongPress={MS_PRESION_DEMO} accessibilityHint="Mantén presionado para el modo demo">
+        <Tarjeta style={estilos.usuario}>
+          <Avatar usuario={usuario} />
+          <View style={estilos.flex}>
+            <Cuerpo style={estilos.nombre}>{usuario.nombre}</Cuerpo>
+            <Cuerpo color={colores.textoSecundario} numberOfLines={1}>{usuario.correo}</Cuerpo>
+          </View>
+        </Tarjeta>
+      </Pressable>
       <Fila icono={Award} texto="Créditos y licencias" nota="Fase 5" onPress={() => Alert.alert('Créditos', 'Disponible en la fase 5.')} />
-      <Fila icono={FlaskConical} texto="Modo demo" nota="Fase 4" onPress={() => Alert.alert('Modo demo', 'Disponible en la fase 4.')} />
       <Fila icono={LogOut} texto={saliendo ? 'Cerrando sesión…' : 'Cerrar sesión'} peligro onPress={salir} />
     </Pantalla>
   );

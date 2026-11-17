@@ -19,6 +19,7 @@ Escanea el QR con Expo Go (Android). `start:lan` es `npx expo start` con el host
 - Fase 1: esqueleto con expo-router, tema con los tokens del diseño y las 8 pantallas navegables con datos simulados (sesión simulada en memoria).
 - Fase 2: base de datos en Supabase con RLS, restricción de exclusión contra traslapes y RPC de check-in (12 pruebas SQL).
 - Fase 3: acceso con Google (OAuth web de Supabase con PKCE), sesión cifrada persistente y rutas protegidas.
+- Fase 4: reservas conectadas a Supabase, escáner QR con expo-camera (una lectura = una llamada), Entorno listo con datos reales y Modo demo oculto (mantén presionada tu tarjeta en Perfil).
 
 ## Login con Google (cómo funciona y cómo configurarlo)
 
@@ -54,6 +55,15 @@ Problemas comunes:
   2. **El host es una IP.** Supabase rechaza `exp://192.168.1.188:8081/...` aunque `exp://**` esté en la lista (comprobado el 16-nov-2026: con `exp://host:8081/...` o `exp://abc.exp.direct/...` sí regresa). Por eso existe `npm run start:lan`, que usa `192-168-1-188.nip.io`, un DNS público que resuelve a la misma IP local. Alternativa: `npx expo start --tunnel`.
 - **"Inicio cancelado" sin haber cancelado**: mismas causas que el punto anterior. En desarrollo la consola muestra el `redirectTo` exacto: debe empezar con `exp://` seguido de un nombre, no de una IP.
 - **Pantalla roja "Configuración de Supabase inválida"**: falta `.env` o una variable. La app valida las claves al arrancar a propósito; en una build de producción esto cerraría la app, por eso `.env` se revisa antes de compilar.
+
+## Pruebas
+
+```bash
+npm test          # lógica crítica en TypeScript: QR, candado de escaneo, disponibilidad, errores (node --test, con cobertura)
+npm run test:db   # 12 pruebas SQL con dos usuarios en PGlite
+```
+
+`npm test` lee los 7 QRs de `docs/qrs-prueba/qrs_prueba.json`: 01-05 pasan el filtro del cliente (04 y 05 los rechaza el servidor) y 06-07 se rechazan sin llamar a la red. También prueba que 10 lecturas seguidas del mismo QR producen una sola llamada.
 
 ## Base de datos (Supabase)
 

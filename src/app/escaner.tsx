@@ -1,24 +1,59 @@
-import { router } from 'expo-router';
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import { router, useIsFocused } from 'expo-router';
 import { Flashlight, X } from 'lucide-react-native';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, AppState, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BotonIcono } from '@/components/ui/BotonIcono';
+import { Boton } from '@/components/ui/Boton';
 import { Cifra, Cuerpo } from '@/components/ui/Texto';
-import { ESTADOS_CHECKIN, type EstadoCheckin } from '@/features/checkin/estados';
 import { HojaResultado } from '@/features/checkin/HojaResultado';
-import { colores, fuentes, radios, TAP_MIN } from '@/theme/tokens';
+import { PermisoCamara } from '@/features/checkin/PermisoCamara';
+import type { RespuestaCheckin } from '@/features/checkin/protocolo';
+import { useEscaneoUnico } from '@/features/checkin/useEscaneoUnico';
+import { colores, radios } from '@/theme/tokens';
 
 const LADO_MARCO = 240;
-const CABINA_SIMULADA = 'CAB-02';
+
+function irAlEntorno(r: RespuestaCheckin) {
+  if (r.estado !== 'valido') return;
+  router.replace({
+    pathname: '/entorno',
+    params: { cabina: r.cabina_id, pista: r.pista.id, inicia: r.reserva.inicia, termina: r.reserva.termina },
+  });
+}
 
 export default function Escaner() {
+  const [permiso, pedirPermiso, consultarPermiso] = useCameraPermissions();
   const [linterna, setLinterna] = useState(false);
-  const [resultado, setResultado] = useState<EstadoCheckin | null>(null);
+
+  // Al volver de Ajustes la app regresa a 'active': se vuelve a consultar el permiso.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (estadoApp) => {
+      if (estadoApp === 'active') {
+        consultarPermiso().catch((e: unknown) => console.warn('[camara] no se pudo consultar el permiso', e instanceof Error ? e.message : e));
+      }
+    });
+    return () => sub.remove();
+  }, [consultarPermiso]);
+  const enFoco = useIsFocused();
+  const { estado, alDetectar, reiniciar } = useEscaneoUnico();
+  const buscando = estado.fase === 'buscando';
 
   return (
     <SafeAreaView style={estilos.raiz}>
+      {/* La cámara solo existe con la pantalla enfocada: al salir se desmonta y se libera. */}
+      {permiso?.granted && enFoco ? (
+        <CameraView
+          style={StyleSheet.absoluteFill}
+          facing="back"
+          enableTorch={linterna}
+          barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+          onBarcodeScanned={buscando ? ({ data }) => void alDetectar(data) : undefined}
+        />
+      ) : null}
+
       <View style={estilos.superior}>
         <BotonIcono icono={X} etiqueta="Cerrar escáner" redondo onPress={() => router.back()} />
         <View style={estilos.pildora}>
@@ -27,47 +62,37 @@ export default function Escaner() {
         <BotonIcono icono={Flashlight} etiqueta="Linterna" redondo activo={linterna} onPress={() => setLinterna((v) => !v)} />
       </View>
 
-      <View style={estilos.centro}>
-        <View style={estilos.marco}>
-          <Esquinas />
-          <Cifra color={colores.textoTerciario}>cámara aquí (fase 4)</Cifra>
-          <View style={estilos.laser} />
-        </View>
-        <View style={estilos.pista}>
-          <Cuerpo style={estilos.centrado}>Apunta al QR pegado en la cabina del simulador</Cuerpo>
-        </View>
-        {resultado ? null : <SimuladorEstados onElegir={setResultado} />}
-      </View>
+      {!permiso ? <ActivityIndicator color={colores.rojoTexto} style={estilos.flex} /> : null}
+      {permiso && !permiso.granted ? <PermisoCamara permiso={permiso} onPedir={() => void pedirPermiso()} /> : null}
+      {permiso?.granted ? <Visor verificando={estado.fase === 'verificando'} /> : null}
 
-      {resultado ? <HojaResultado estado={resultado} cabinaId={CABINA_SIMULADA} onReintentar={() => setResultado(null)} /> : null}
+      {estado.fase === 'resultado' ? (
+        <HojaResultado respuesta={estado.respuesta} onReintentar={reiniciar} onContinuar={() => irAlEntorno(estado.respuesta)} />
+      ) : null}
+      {estado.fase === 'error' ? (
+        <View style={estilos.error}>
+          <Cuerpo color={colores.rojoTexto}>{estado.mensaje}</Cuerpo>
+          <Boton texto="Intentar de nuevo" variante="contorno" onPress={reiniciar} />
+        </View>
+      ) : null}
     </SafeAreaView>
   );
 }
 
-/** Solo fase 1: permite ver cada estado del diseño sin cámara ni base de datos. */
-function SimuladorEstados({ onElegir }: { onElegir: (e: EstadoCheckin) => void }) {
+function Visor({ verificando }: { verificando: boolean }) {
   return (
-    <View style={estilos.simulador}>
-      <Cifra color={colores.textoTerciario} style={estilos.centrado}>SIMULAR RESULTADO</Cifra>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={estilos.simuladorFila}>
-        {ESTADOS_CHECKIN.map((e) => (
-          <Pressable key={e} accessibilityRole="button" onPress={() => onElegir(e)} style={estilos.chip}>
-            <Text style={estilos.chipTexto}>{e}</Text>
-          </Pressable>
-        ))}
-      </ScrollView>
+    <View style={estilos.centro} pointerEvents="none">
+      <View style={estilos.marco}>
+        <View style={[estilos.esquina, estilos.esqSupIzq]} />
+        <View style={[estilos.esquina, estilos.esqSupDer]} />
+        <View style={[estilos.esquina, estilos.esqInfIzq]} />
+        <View style={[estilos.esquina, estilos.esqInfDer]} />
+        {verificando ? <ActivityIndicator color={colores.texto} size="large" /> : <View style={estilos.laser} />}
+      </View>
+      <View style={estilos.pista}>
+        <Cuerpo style={estilos.centrado}>{verificando ? 'Verificando QR…' : 'Apunta al QR pegado en la cabina del simulador'}</Cuerpo>
+      </View>
     </View>
-  );
-}
-
-function Esquinas() {
-  return (
-    <>
-      <View style={[estilos.esquina, estilos.esqSupIzq]} />
-      <View style={[estilos.esquina, estilos.esqSupDer]} />
-      <View style={[estilos.esquina, estilos.esqInfIzq]} />
-      <View style={[estilos.esquina, estilos.esqInfDer]} />
-    </>
   );
 }
 
@@ -76,6 +101,7 @@ const LARGO = 44;
 
 const estilos = StyleSheet.create({
   raiz: { flex: 1, backgroundColor: colores.fondoVisor },
+  flex: { flex: 1 },
   superior: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 8 },
   pildora: { backgroundColor: 'rgba(12,13,16,0.75)', borderRadius: 999, paddingHorizontal: 18, paddingVertical: 10 },
   pildoraTexto: { letterSpacing: 2.4, fontSize: 13 },
@@ -89,8 +115,16 @@ const estilos = StyleSheet.create({
   esqInfDer: { bottom: 0, right: 0, borderBottomWidth: GROSOR, borderRightWidth: GROSOR, borderBottomRightRadius: radios.lg },
   pista: { backgroundColor: 'rgba(12,13,16,0.75)', borderRadius: radios.md, paddingHorizontal: 18, paddingVertical: 12, marginHorizontal: 32 },
   centrado: { textAlign: 'center' },
-  simulador: { gap: 8, alignSelf: 'stretch' },
-  simuladorFila: { gap: 8, paddingHorizontal: 16 },
-  chip: { minHeight: TAP_MIN, paddingHorizontal: 14, borderRadius: radios.sm, borderWidth: 1, borderColor: colores.lineaFuerte, justifyContent: 'center' },
-  chipTexto: { fontFamily: fuentes.mono, color: colores.textoSecundario, fontSize: 13 },
+  error: {
+    position: 'absolute',
+    left: 20,
+    right: 20,
+    bottom: 40,
+    gap: 12,
+    padding: 16,
+    borderRadius: radios.lg,
+    backgroundColor: colores.superficieAlta,
+    borderWidth: 1,
+    borderColor: colores.rojo,
+  },
 });

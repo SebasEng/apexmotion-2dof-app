@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
 import { CalendarPlus } from 'lucide-react-native';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Bandera } from '@/components/Bandera';
 import { Boton } from '@/components/ui/Boton';
@@ -10,54 +9,98 @@ import { Pantalla } from '@/components/ui/Pantalla';
 import { Tarjeta } from '@/components/ui/Tarjeta';
 import { Cifra, Cuerpo } from '@/components/ui/Texto';
 import { buscarPista } from '@/data/pistas';
-import { RESERVAS_SIMULADAS, type ReservaSimulada } from '@/data/simulados';
+import { cancelarReserva, type Reserva } from '@/features/reservas/api';
+import { useMisReservas } from '@/features/reservas/useMisReservas';
 import { esHoy, rangoHoras } from '@/lib/fechas';
-import { colores, fuentes } from '@/theme/tokens';
+import { colores, fuentes, TAP_MIN } from '@/theme/tokens';
+
+type Situacion = 'activa' | 'terminada' | 'cancelada';
+
+function situacion(r: Reserva, ahora: number): Situacion {
+  if (r.estado === 'cancelada') return 'cancelada';
+  return new Date(r.termina).getTime() < ahora ? 'terminada' : 'activa';
+}
+
+const ETIQUETAS: Record<Situacion, { texto: string; color: string }> = {
+  activa: { texto: 'ACTIVA', color: colores.verde },
+  terminada: { texto: 'TERMINADA', color: colores.textoTerciario },
+  cancelada: { texto: 'CANCELADA', color: colores.rojoTexto },
+};
 
 export default function Reservas() {
-  // Hora de referencia fijada al montar (las reglas de React piden render puro, sin Date.now()).
-  const [ahora] = useState(() => Date.now());
+  const { cargando, error, reservas, ahora, recargar } = useMisReservas();
+
+  const cancelar = (r: Reserva) => {
+    Alert.alert('Cancelar reserva', `¿Cancelar ${r.cabina_id} a las ${rangoHoras(r.inicia, r.termina)}?`, [
+      { text: 'No', style: 'cancel' },
+      {
+        text: 'Sí, cancelar',
+        style: 'destructive',
+        onPress: async () => {
+          const res = await cancelarReserva(r.id);
+          if (!res.ok) Alert.alert('No se pudo cancelar', res.mensaje);
+          await recargar();
+        },
+      },
+    ]);
+  };
+
   return (
     <Pantalla>
       <Encabezado etiqueta="Cabinas" titulo="Mis reservas" conAtras={false} />
       <Boton texto="Nueva reserva" iconoIzq={CalendarPlus} onPress={() => router.push('/reservar')} />
-      {RESERVAS_SIMULADAS.map((r) => (
-        <FilaReserva key={r.id} reserva={r} ahora={ahora} />
+      {cargando && reservas.length === 0 ? <ActivityIndicator color={colores.rojoTexto} /> : null}
+      {error ? (
+        <View style={estilos.aviso}>
+          <Cuerpo color={colores.rojoTexto}>{error}</Cuerpo>
+          <Boton texto="Reintentar" variante="contorno" onPress={recargar} />
+        </View>
+      ) : null}
+      {!cargando && !error && reservas.length === 0 ? (
+        <Cuerpo color={colores.textoSecundario} style={estilos.centrado}>Aún no tienes reservas.</Cuerpo>
+      ) : null}
+      {reservas.map((r) => (
+        <FilaReserva key={r.id} reserva={r} situacion={situacion(r, ahora.getTime())} onCancelar={() => cancelar(r)} />
       ))}
-      <Cuerpo color={colores.textoTerciario} style={estilos.nota}>
-        Datos de ejemplo. En la fase 4 se leen de Supabase.
-      </Cuerpo>
     </Pantalla>
   );
 }
 
-function FilaReserva({ reserva, ahora }: { reserva: ReservaSimulada; ahora: number }) {
-  const pista = buscarPista(reserva.pistaId);
-  const yaTermino = new Date(reserva.termina).getTime() < ahora;
+function FilaReserva({ reserva, situacion: s, onCancelar }: { reserva: Reserva; situacion: Situacion; onCancelar: () => void }) {
+  const pista = buscarPista(reserva.pista_id ?? undefined);
+  const etiqueta = ETIQUETAS[s];
+  const fecha = esHoy(reserva.inicia) ? 'Hoy' : new Date(reserva.inicia).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' });
   return (
-    <Tarjeta style={estilos.fila}>
-      {pista ? <Bandera codigo={pista.codigoPais} ancho={40} /> : null}
-      <View style={estilos.flex}>
-        <Cuerpo style={estilos.nombre}>{pista?.nombre ?? reserva.pistaId}</Cuerpo>
-        <Cuerpo color={colores.textoSecundario}>
-          {`${esHoy(reserva.inicia) ? 'Hoy' : new Date(reserva.inicia).toLocaleDateString('es-MX')} · ${rangoHoras(reserva.inicia, reserva.termina)}`}
-        </Cuerpo>
+    <Tarjeta style={estilos.tarjeta}>
+      <View style={estilos.fila}>
+        {pista ? <Bandera codigo={pista.codigoPais} ancho={40} /> : null}
+        <View style={estilos.flex}>
+          <Cuerpo style={estilos.nombre}>{pista?.nombre ?? 'Pista'}</Cuerpo>
+          <Cuerpo color={colores.textoSecundario}>{`${fecha} · ${rangoHoras(reserva.inicia, reserva.termina)}`}</Cuerpo>
+        </View>
+        <View style={estilos.derecha}>
+          <Cifra color={colores.amarillo}>{reserva.cabina_id}</Cifra>
+          <Cifra color={etiqueta.color} style={estilos.estado}>{etiqueta.texto}</Cifra>
+        </View>
       </View>
-      <View style={estilos.derecha}>
-        <Cifra color={colores.amarillo}>{reserva.cabinaId}</Cifra>
-        <Cifra color={yaTermino ? colores.textoTerciario : colores.verde} style={estilos.estado}>
-          {yaTermino ? 'TERMINADA' : 'ACTIVA'}
-        </Cifra>
-      </View>
+      {s === 'activa' ? (
+        <Pressable accessibilityRole="button" onPress={onCancelar} style={estilos.cancelar}>
+          <Text style={estilos.cancelarTexto}>Cancelar reserva</Text>
+        </Pressable>
+      ) : null}
     </Tarjeta>
   );
 }
 
 const estilos = StyleSheet.create({
+  tarjeta: { gap: 10 },
   fila: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   flex: { flex: 1, gap: 2 },
   nombre: { fontFamily: fuentes.cuerpoSemi, fontSize: 16 },
   derecha: { alignItems: 'flex-end', gap: 4 },
   estado: { fontSize: 11, letterSpacing: 1.2 },
-  nota: { textAlign: 'center', fontSize: 13 },
+  cancelar: { minHeight: TAP_MIN, justifyContent: 'center', alignSelf: 'flex-start' },
+  cancelarTexto: { fontFamily: fuentes.cuerpoSemi, color: colores.rojoTexto, fontSize: 15 },
+  centrado: { textAlign: 'center' },
+  aviso: { gap: 10, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: colores.rojo, backgroundColor: colores.rojoTinte },
 });

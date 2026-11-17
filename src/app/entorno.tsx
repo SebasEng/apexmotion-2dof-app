@@ -1,5 +1,6 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { z } from 'zod';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,7 +10,6 @@ import { Tarjeta } from '@/components/ui/Tarjeta';
 import { Cifra, Cuerpo, Etiqueta, Titulo } from '@/components/ui/Texto';
 import { LucesSalida } from '@/features/checkin/LucesSalida';
 import { buscarPista, type CodigoPais } from '@/data/pistas';
-import { PROXIMA_RESERVA } from '@/data/simulados';
 import { useUsuario } from '@/features/auth/SesionContext';
 import { cuentaRegresiva, rangoHoras } from '@/lib/fechas';
 import { colores, fuentes } from '@/theme/tokens';
@@ -23,14 +23,23 @@ const COLORES_PAIS: Record<CodigoPais, [string, string, string]> = {
   MC: ['#CE1126', '#FFFFFF', '#CE1126'],
 };
 
-// Fase 1: usa la reserva simulada. En la fase 4 recibe la reserva que devuelve `checkin_cabina`.
+// Los parámetros llegan del escáner tras un check-in `valido`. Vienen por la URL, así que se validan.
+const Parametros = z.object({
+  cabina: z.string().regex(/^CAB-\d{2}$/),
+  pista: z.string().max(40),
+  inicia: z.iso.datetime({ offset: true }),
+  termina: z.iso.datetime({ offset: true }),
+});
+
 export default function Entorno() {
-  const reserva = PROXIMA_RESERVA;
+  const crudos = useLocalSearchParams();
+  const parametros = Parametros.safeParse(crudos);
+  const reserva = parametros.success ? parametros.data : null;
   const usuario = useUsuario();
-  const pista = buscarPista(reserva.pistaId);
-  const restante = useTiempoRestante(reserva.termina);
+  const pista = reserva ? buscarPista(reserva.pista) : undefined;
+  const restante = useTiempoRestante(reserva?.termina ?? new Date(0).toISOString());
   const { width } = useWindowDimensions();
-  if (!pista) {
+  if (!reserva || !pista) {
     return (
       <SafeAreaView style={[estilos.raiz, estilos.contenido]}>
         <Cuerpo>No pudimos cargar tu entorno. Vuelve a escanear el QR de la cabina.</Cuerpo>
@@ -48,7 +57,7 @@ export default function Entorno() {
       </View>
       <View style={estilos.contenido}>
         <Etiqueta color={colores.verde}>Entorno personalizado · Listo</Etiqueta>
-        <Titulo tamano={44}>{`Bienvenido\na ${reserva.cabinaId}, ${usuario.primerNombre}`}</Titulo>
+        <Titulo tamano={44}>{`Bienvenido\na ${reserva.cabina}, ${usuario.primerNombre}`}</Titulo>
         <LucesSalida />
         <Tarjeta style={estilos.mapa}>
           <TrazadoPista pistaId={pista.id} ancho={width - 90} modo="apagado" />

@@ -11,7 +11,7 @@ import { BotonIcono } from '@/components/ui/BotonIcono';
 import { Segmentado } from '@/components/ui/Segmentado';
 import { Tarjeta } from '@/components/ui/Tarjeta';
 import { Cifra, Cuerpo, Etiqueta, Titulo } from '@/components/ui/Texto';
-import { FICHA_TECNICA, type DatoFicha, type PestanaFicha } from '@/data/simulados';
+import { FICHA_TECNICA, type DatoFicha, type PestanaFicha } from '@/data/fichaTecnica';
 import { colores, fuentes, radios, TAP_MIN } from '@/theme/tokens';
 
 const VISTAS: readonly { valor: Vista; texto: string }[] = [

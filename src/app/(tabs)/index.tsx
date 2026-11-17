@@ -11,8 +11,9 @@ import { Pantalla } from '@/components/ui/Pantalla';
 import { Tarjeta } from '@/components/ui/Tarjeta';
 import { Cuerpo, Etiqueta, Titulo } from '@/components/ui/Texto';
 import { buscarPista } from '@/data/pistas';
-import { PROXIMA_RESERVA } from '@/data/simulados';
 import { useUsuario } from '@/features/auth/SesionContext';
+import { proximaReserva } from '@/features/reservas/disponibilidad';
+import { useMisReservas } from '@/features/reservas/useMisReservas';
 import { esHoy, rangoHoras, saludoSegunHora } from '@/lib/fechas';
 import { colores, fuentes, radios, TAP_MIN } from '@/theme/tokens';
 
@@ -64,21 +65,41 @@ function TarjetaCircuito() {
 }
 
 function ProximaSesion() {
-  const pista = buscarPista(PROXIMA_RESERVA.pistaId);
-  if (!pista) return null;
+  const { cargando, error, reservas, ahora, recargar } = useMisReservas();
+  const proxima = proximaReserva(reservas, ahora);
+  const pista = proxima ? buscarPista(proxima.pista_id ?? undefined) : undefined;
+
+  if (error && !proxima) {
+    return (
+      <Tarjeta style={estilos.gap}>
+        <Etiqueta color={colores.amarillo}>Tu próxima sesión</Etiqueta>
+        <Cuerpo color={colores.rojoTexto}>{error}</Cuerpo>
+        <Boton variante="contorno" texto="Reintentar" onPress={recargar} />
+      </Tarjeta>
+    );
+  }
+
+  if (!proxima || !pista) {
+    return (
+      <Tarjeta style={estilos.gap}>
+        <Etiqueta color={colores.amarillo}>Tu próxima sesión</Etiqueta>
+        <Cuerpo color={colores.textoSecundario}>{cargando ? 'Buscando tus reservas…' : 'No tienes sesiones próximas.'}</Cuerpo>
+        <Boton variante="contorno" texto="Reservar cabina" iconoIzq={Calendar} onPress={() => router.push('/reservar')} />
+      </Tarjeta>
+    );
+  }
+
   return (
     <Tarjeta style={estilos.gap}>
       <View style={estilos.filaEntre}>
         <Etiqueta color={colores.amarillo}>Tu próxima sesión</Etiqueta>
-        <Cuerpo color={colores.textoSecundario}>{esHoy(PROXIMA_RESERVA.inicia) ? 'Hoy' : 'Próximamente'}</Cuerpo>
+        <Cuerpo color={colores.textoSecundario}>{esHoy(proxima.inicia) ? 'Hoy' : new Date(proxima.inicia).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric' })}</Cuerpo>
       </View>
       <View style={estilos.filaPista}>
         <Bandera codigo={pista.codigoPais} ancho={44} />
         <View style={estilos.flex}>
           <Cuerpo style={estilos.nombrePista}>{pista.nombre}</Cuerpo>
-          <Cuerpo color={colores.textoSecundario}>
-            {`${rangoHoras(PROXIMA_RESERVA.inicia, PROXIMA_RESERVA.termina)} · Cabina ${PROXIMA_RESERVA.cabinaId}`}
-          </Cuerpo>
+          <Cuerpo color={colores.textoSecundario}>{`${rangoHoras(proxima.inicia, proxima.termina)} · Cabina ${proxima.cabina_id}`}</Cuerpo>
         </View>
       </View>
       <Boton variante="contorno" texto="Escanear QR al llegar" iconoIzq={ScanLine} onPress={() => router.push('/escaner')} />
