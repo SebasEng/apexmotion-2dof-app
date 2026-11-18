@@ -7,19 +7,20 @@ Expo SDK 58 · React Native 0.88 · TypeScript estricto · expo-router · Supaba
 ## Contenido
 
 1. [Cómo correrla](#cómo-correrla)
-2. [Arquitectura](#arquitectura)
-3. [Estructura del proyecto](#estructura-del-proyecto)
-4. [Login con Google](#login-con-google)
-5. [Base de datos](#base-de-datos-supabase)
-6. [Check-in por QR](#check-in-por-qr)
-7. [3D](#3d-dom-component)
-8. [Pruebas y checklist de aceptación](#pruebas-y-checklist-de-aceptación)
-9. [Decisiones que se apartan del prompt original](#decisiones-que-se-apartan-del-prompt-original)
-10. [Avisos y créditos](#avisos-y-créditos)
+2. [Instalación en Expo Go (Android e iOS)](#instalación-en-expo-go-android-e-ios)
+3. [Arquitectura](#arquitectura)
+4. [Estructura del proyecto](#estructura-del-proyecto)
+5. [Login con Google](#login-con-google)
+6. [Base de datos](#base-de-datos-supabase)
+7. [Check-in por QR](#check-in-por-qr)
+8. [3D](#3d-dom-component)
+9. [Pruebas y checklist de aceptación](#pruebas-y-checklist-de-aceptación)
+10. [Decisiones que se apartan del prompt original](#decisiones-que-se-apartan-del-prompt-original)
+11. [Avisos y créditos](#avisos-y-créditos)
 
 ## Cómo correrla
 
-Requisitos: Node 20 o superior, Expo Go en el celular, un proyecto de Supabase configurado ([Login](#login-con-google) y [Base de datos](#base-de-datos-supabase)).
+Requisitos: Node 22.13 o superior (lo exige Expo SDK 58), Expo Go en el celular, un proyecto de Supabase configurado ([Login](#login-con-google) y [Base de datos](#base-de-datos-supabase)). Si es la primera vez en otra computadora, sigue la guía paso a paso de la siguiente sección.
 
 ```bash
 npm install
@@ -35,6 +36,66 @@ Escanea el QR con Expo Go. `start:lan` es `npx expo start` con el host como **no
 | `npm test` | 50 pruebas de la lógica crítica (QR, candado de escaneo, disponibilidad, errores, calidad 3D, guardia de red) |
 | `npm run test:db` | 13 pruebas SQL con dos usuarios en PGlite (PostgreSQL 18.6 compilado a WASM, sin Docker) |
 | `npx tsc --noEmit` / `npx expo lint` / `npx expo-doctor` | Tipos, lint y salud del proyecto |
+
+## Instalación en Expo Go (Android e iOS)
+
+Guía para ejecutar el proyecto en otra computadora y otro teléfono (por ejemplo, para que Sebas lo pruebe). Estado de las pruebas: **Android está probado** (Samsung A51, Android 13); **iOS no se ha probado** en un iPhone y sus pasos vienen de la [documentación de Expo](https://docs.expo.dev/get-started/set-up-your-environment/) consultada el 17-nov-2026.
+
+### 1. En la computadora (igual para Android e iOS)
+
+1. Instala **Node.js 22.13 o superior** ([nodejs.org](https://nodejs.org)) y **Git**. Comprueba con `node --version`.
+2. Acepta la invitación al repositorio (llega por correo y en [github.com/notifications](https://github.com/notifications)) y clónalo:
+   ```bash
+   git clone https://github.com/hp1570/ibero-apexmotion-paddock.git
+   cd ibero-apexmotion-paddock
+   npm install
+   ```
+3. Crea el archivo `.env` (no está en el repositorio a propósito):
+   ```bash
+   cp .env.example .env        # en Windows (cmd): copy .env.example .env
+   ```
+   Abre `.env` y pega la **URL** y la **clave pública** (`publishable`/`anon`) del proyecto de Supabase. Pídeselas a Hernán por mensaje privado. Nunca pegues ahí la `service_role` ni el Client Secret de Google: la app se niega a arrancar con una clave secreta.
+4. Tu cuenta de Google debe estar en la lista de **usuarios de prueba** del proyecto de Google Cloud (la app está en modo *Testing*). Hernán ya agregó a Sebas; si entras con otra cuenta, pídele que la agregue.
+5. Conecta la computadora y el teléfono a la **misma red Wi-Fi**. En Windows, si el firewall pregunta, permite a Node en redes **privadas**.
+6. Arranca el servidor de desarrollo con el comando del proyecto (no con `npx expo start` a secas):
+   ```bash
+   npm run start:lan
+   ```
+   Si las redes no se ven entre sí (Wi-Fi de escuela o de cafetería), usa el modo túnel, que es más lento: `npx expo start --tunnel`.
+
+> **¿Por qué `start:lan`?** Supabase rechaza direcciones de regreso cuyo host es una IP, y el inicio de sesión con Google se quedaría en `localhost:3000`. `start:lan` anuncia la computadora con un nombre `*.nip.io` en lugar de la IP (ver [Problemas comunes](#problemas-comunes)).
+
+### 2. En un teléfono Android (probado)
+
+1. Instala **Expo Go** desde [Google Play](https://play.google.com/store/apps/details?id=host.exp.exponent). No necesita cuenta de Expo.
+2. Abre Expo Go, toca **Scan QR code** y escanea el QR que apareció en la terminal.
+3. Espera a que cargue el paquete: aparece la pantalla de **Acceso**. Toca **Continuar con Google**, elige tu cuenta y regresas a la app con la sesión iniciada.
+4. Al abrir el escáner, concede el permiso de cámara. Para probar el check-in usa los QR de [`docs/qrs-prueba`](docs/qrs-prueba) (la hoja `hoja_qrs_prueba.pdf`, en otra pantalla o impresa) o el modo demo (ver [Check-in por QR](#check-in-por-qr)).
+
+### 3. En un iPhone (sin probar)
+
+Desde SDK 58, Expo documenta que para instalar Expo Go en un iPhone físico **se necesita una suscripción activa al Apple Developer Program** (de pago) y que Expo Go se distribuye por TestFlight:
+
+1. Ten una suscripción activa al **Apple Developer Program**.
+2. En la computadora ejecuta `npx eas-cli@latest go` para construir Expo Go.
+3. En el iPhone instala **TestFlight** desde la App Store.
+4. En App Store Connect, abre la app Expo Go, pestaña **TestFlight**, y agrega tu correo de Apple ID como **probador interno**. Acepta la invitación que llega por correo e instala Expo Go desde TestFlight.
+5. Inicia sesión con la **misma cuenta de Expo** en la computadora y en el teléfono: ejecuta `npx expo login` en la computadora y, en Expo Go, toca el ícono de cuenta (arriba a la derecha) e inicia sesión con esa cuenta. Sin esto, Expo Go no abre el proyecto en un iPhone físico.
+6. Con `npm run start:lan` corriendo, escanea el QR de la terminal con la app **Cámara** del iPhone y ábrelo en Expo Go.
+7. Toca **Continuar con Google** y concede el permiso de cámara cuando la app lo pida.
+
+Alternativas si no se tiene la suscripción de Apple: probar en **Android**, o en el **simulador de iOS** (solo en macOS con Xcode): con el servidor corriendo, presiona `i` en la terminal.
+
+### 4. Si algo falla
+
+| Síntoma | Causa y solución |
+|---|---|
+| El navegador de Google se queda en `localhost:3000` | No se usó `npm run start:lan` (la dirección tiene IP) o falta `exp://**` en Supabase → Authentication → URL Configuration. Reinicia con `npm run start:lan -- --clear` |
+| Pantalla roja "Configuración de Supabase inválida" | Falta `.env`, falta una variable o es una clave secreta. Corrige `.env` y reinicia con `--clear` |
+| `Access blocked` o "app no verificada" de Google | La cuenta no está en *usuarios de prueba* del proyecto de Google Cloud |
+| El teléfono no encuentra la computadora (tiempo de espera agotado) | Redes distintas o firewall. Misma Wi-Fi, permitir Node en red privada, o `npx expo start --tunnel` |
+| Expo Go dice que el proyecto es de otra versión | Expo Go debe ser la que soporta **SDK 58**; actualízala desde la tienda |
+| "Escena 3D no disponible" | El WebView no cargó; vuelve a abrir la pantalla. Si persiste, revisa que el teléfono tenga WebGL habilitado y reinicia Expo Go |
 
 ## Arquitectura
 
