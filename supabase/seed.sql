@@ -20,3 +20,19 @@ insert into public.cabinas (id, estado, qr_key) values
   ('CAB-02', 'disponible',    encode(sha256(convert_to('F5yUc8JqN1eXa6RtG0wMvP', 'UTF8')), 'hex')),
   ('CAB-03', 'mantenimiento', encode(sha256(convert_to('Lb9Ze4Ks7Dh2Wq5Yj8Cn3T', 'UTF8')), 'hex'))
 on conflict (id) do update set estado = excluded.estado, qr_key = excluded.qr_key;
+
+-- ApexMotion 2DOF: CAB-01 es el simulador físico y usa los tópicos del firmware v3 (proyectos/delta/*).
+-- CAB-02 y CAB-03 son cabinas simuladas (scripts/simulador-esp32.mjs) en tópicos públicos del broker.
+update public.cabinas set nombre = 'Simulador 2DOF', fisica = true, mqtt_prefijo = 'proyectos/delta' where id = 'CAB-01';
+update public.cabinas set nombre = 'Cabina simulada 02', fisica = false, mqtt_prefijo = 'public/apexmotion2dof/CAB-02' where id = 'CAB-02';
+update public.cabinas set nombre = 'Cabina simulada 03', fisica = false, mqtt_prefijo = 'public/apexmotion2dof/CAB-03' where id = 'CAB-03';
+
+-- Modos de carrera. Solo F4 está disponible; los demás se ven como "próximamente".
+insert into public.modos_carrera (id, nombre, descripcion, disponible, orden) values
+  ('F4',    'Fórmula 4', 'Monoplaza de formación: suspensión rígida y respuesta rápida.', true,  1),
+  ('F3',    'Fórmula 3', 'Próximamente.', false, 2),
+  ('GT3',   'GT3',       'Próximamente.', false, 3),
+  ('RALLY', 'Rally',     'Próximamente.', false, 4),
+  ('KART',  'Karting',   'Próximamente.', false, 5)
+on conflict (id) do update set
+  nombre = excluded.nombre, descripcion = excluded.descripcion, disponible = excluded.disponible, orden = excluded.orden;

@@ -166,12 +166,19 @@ do $$ declare v_filas int; begin
   raise notice 'OK 7: B no lee, no cancela ni suplanta a A; ve ocupado/libre sin datos personales';
 end $$;
 
+-- Proyecto final (migración 11): la demo es solo para administradores. A y B pasan a admin
+-- como lo serán Hernán y Sebas; el rol solo se puede asignar fuera del cliente (aquí, como superusuario).
+reset role;
+update public.profiles set rol = 'admin'
+where id in ('aaaaaaaa-0000-4000-8000-000000000001', 'aaaaaaaa-0000-4000-8000-000000000002');
+set local role authenticated;
+
 -- Check-in de B con los 7 QRs de docs/qrs-prueba, en modo demo 'valido'.
 select public.demo_preparar_escenarios('valido');
 
 do $$ declare
   v_esperado constant jsonb := '{
-    "apexmotion://cabina?v=1&id=CAB-01&k=r7Qm2xV9pLk4TzW8nB3sHd": "ajena",
+    "apexmotion://cabina?v=1&id=CAB-01&k=r7Qm2xV9pLk4TzW8nB3sHd": "sin_reserva",
     "apexmotion://cabina?v=1&id=CAB-02&k=F5yUc8JqN1eXa6RtG0wMvP": "valido",
     "apexmotion://cabina?v=1&id=CAB-03&k=Lb9Ze4Ks7Dh2Wq5Yj8Cn3T": "mantenimiento",
     "apexmotion://cabina?v=1&id=CAB-02&k=AAAAAAAAAAAAAAAAAAAAAA": "invalido",
@@ -191,7 +198,7 @@ begin
   if public.checkin_cabina('apexmotion://cabina?v=1&id=CAB-02&k=F5yUc8JqN1eXa6RtG0wMvP') -> 'pista' ->> 'id' <> 'hermanos-rodriguez' then
     raise exception 'FALLÓ: valido no incluye la pista';
   end if;
-  raise notice 'OK 8: modo demo valido → CAB-02 valido, CAB-01 ajena, CAB-03 mantenimiento, 4 QRs inválidos';
+  raise notice 'OK 8: modo demo valido → CAB-02 valido, CAB-01 (físico) sin bloqueo, CAB-03 mantenimiento, 4 QRs inválidos';
 end $$;
 
 select public.demo_preparar_escenarios('expirado');
@@ -200,7 +207,7 @@ do $$ begin
   if public.checkin_cabina('apexmotion://cabina?v=1&id=CAB-02&k=F5yUc8JqN1eXa6RtG0wMvP') ->> 'estado' <> 'expirado' then
     raise exception 'FALLÓ: modo expirado no dio expirado';
   end if;
-  -- El bloqueo demo de CAB-01 se limpió: ahora B no tiene nada ahí.
+  -- La demo ya no bloquea CAB-01 (simulador físico): B no tiene nada ahí.
   if public.checkin_cabina('apexmotion://cabina?v=1&id=CAB-01&k=r7Qm2xV9pLk4TzW8nB3sHd') ->> 'estado' <> 'sin_reserva' then
     raise exception 'FALLÓ: CAB-01 debía dar sin_reserva';
   end if;

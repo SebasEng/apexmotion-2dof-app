@@ -47,16 +47,23 @@ await db.exec(readFileSync(join(carpeta, 'seed.sql'), 'utf8'));
 await db.exec(readFileSync(join(carpeta, 'seed.sql'), 'utf8'));
 console.log('seed ok (2 veces, idempotente)');
 
-try {
-  const res = await db.exec(readFileSync(join(carpeta, 'tests', 'pruebas_fase2.sql'), 'utf8'), opciones);
-  avisos.forEach((a) => console.log('  ', a));
-  const final = res.flatMap((r) => r.rows).find((r) => r.resultado);
-  console.log(final ? final.resultado : 'sin resultado final');
-} catch (e) {
-  avisos.forEach((a) => console.log('  ', a));
-  console.error('ERROR:', e.message, e.code ? `(${e.code})` : '');
-  process.exitCode = 1;
-  await db.exec('rollback');
+// Cada archivo de pruebas corre en su propia transacción y termina en ROLLBACK.
+const archivosPrueba = readdirSync(join(carpeta, 'tests')).filter((f) => f.endsWith('.sql')).sort();
+for (const archivo of archivosPrueba) {
+  avisos.length = 0;
+  console.log(`\n== ${archivo}`);
+  try {
+    const res = await db.exec(readFileSync(join(carpeta, 'tests', archivo), 'utf8'), opciones);
+    avisos.forEach((a) => console.log('  ', a));
+    const final = res.flatMap((r) => r.rows).find((r) => r.resultado);
+    console.log(final ? final.resultado : 'sin resultado final');
+    if (!final) process.exitCode = 1;
+  } catch (e) {
+    avisos.forEach((a) => console.log('  ', a));
+    console.error('ERROR:', e.message, e.code ? `(${e.code})` : '');
+    process.exitCode = 1;
+    await db.exec('rollback');
+  }
 }
 
 const quedan = await db.query('select count(*)::int as n from public.reservas');
