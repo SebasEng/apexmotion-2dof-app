@@ -37,7 +37,7 @@ export function HojaResultado({ respuesta, onReintentar, onContinuar }: Props) {
         </View>
       </View>
       {respuesta.estado === 'valido' ? (
-        <Boton texto="Ver mi entorno" onPress={onContinuar} />
+        <Boton texto="Abrir garage" onPress={onContinuar} />
       ) : (
         <Boton texto="Escanear otro QR" variante="contorno" onPress={onReintentar} />
       )}

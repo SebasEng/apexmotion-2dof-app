@@ -1,5 +1,5 @@
 {
-  "name": "apexmotion-paddock",
+  "name": "apexmotion-2dof",
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
@@ -28,6 +28,7 @@
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.0.8",
     "lucide-react-native": "^1.73.0",
+    "mqtt": "^5.16.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
@@ -46,6 +47,8 @@
     "@types/aes-js": "^3.1.4",
     "@types/react": "~19.3.0",
     "@types/three": "^0.187.0",
+    "aedes": "^0.51.3",
+    "aedes-server-factory": "^0.2.1",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
     "typescript": "~6.0.3"
@@ -60,7 +63,10 @@
     "doctor": "expo-doctor",
     "test:db": "node supabase/tests/correr-local.mjs supabase",
     "start:lan": "node scripts/iniciar-lan.mjs",
-    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-test-coverage --test-coverage-include=src/features/**/*.ts --test-coverage-include=src/components/escena3d/*.ts --test-coverage-include=src/components/escena3d/web/guardiaRed.ts tests/"
+    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --experimental-test-coverage --test-coverage-include=src/features/**/*.ts --test-coverage-include=src/components/escena3d/*.ts --test-coverage-include=src/components/escena3d/web/guardiaRed.ts \"tests/**/*.test.mts\"",
+    "test:e2e": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tests-e2e/punta-a-punta.mjs",
+    "simulador": "node scripts/simulador-esp32.mjs",
+    "latencia": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/medir-latencia.mjs"
   },
   "private": true,
   "overrides": {

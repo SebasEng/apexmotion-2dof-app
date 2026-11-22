@@ -5,7 +5,7 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*'],
+    ignores: ['dist/*', 'supabase/functions/**'],
   },
   {
     // Las escenas de react-three-fiber usan props de three.js (args, attach, position, roughness…)

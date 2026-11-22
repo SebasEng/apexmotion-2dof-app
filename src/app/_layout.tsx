@@ -59,6 +59,8 @@ function Navegacion() {
         <Stack.Screen name="entorno" />
         <Stack.Screen name="demo" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="creditos" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="control/[cabina]" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
+        <Stack.Screen name="admin" options={{ animation: 'slide_from_right' }} />
       </Stack.Protected>
     </Stack>
   );

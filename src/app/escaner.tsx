@@ -16,12 +16,10 @@ import { colores, radios } from '@/theme/tokens';
 
 const LADO_MARCO = 240;
 
+// Proyecto final: un check-in válido abre directamente la mesa de control del garage de esa cabina.
 function irAlEntorno(r: RespuestaCheckin) {
   if (r.estado !== 'valido') return;
-  router.replace({
-    pathname: '/entorno',
-    params: { cabina: r.cabina_id, pista: r.pista.id, inicia: r.reserva.inicia, termina: r.reserva.termina },
-  });
+  router.replace({ pathname: '/control/[cabina]', params: { cabina: r.cabina_id } });
 }
 
 export default function Escaner() {

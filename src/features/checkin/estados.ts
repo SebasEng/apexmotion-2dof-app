@@ -12,7 +12,7 @@ export type PresentacionEstado = { etiqueta: string; titulo: string; texto: stri
 export function presentarEstado(estado: EstadoCheckin, cabinaId: string): PresentacionEstado {
   switch (estado) {
     case 'valido':
-      return { etiqueta: 'QR verificado', titulo: `Cabina ${cabinaId} lista`, texto: 'Tu sesión está activa. Tu entorno ya se está cargando.', tono: 'exito' };
+      return { etiqueta: 'QR verificado', titulo: `Cabina ${cabinaId} lista`, texto: 'Tu sesión está activa. Ya puedes abrir el garage.', tono: 'exito' };
     case 'expirado':
       return { etiqueta: 'Reserva vencida', titulo: 'Tu sesión ya terminó', texto: 'Tu reserva en esta cabina terminó hace poco. Reserva un nuevo horario para volver a entrar.', tono: 'aviso' };
     case 'ajena':
@@ -43,7 +43,7 @@ export function presentarRespuesta(r: RespuestaCheckin, ahora = new Date()): Pre
   const cabina = r.estado === 'invalido' ? '' : r.cabina_id;
   const base = presentarEstado(r.estado, cabina);
   if (r.estado === 'valido') {
-    return { ...base, texto: `Tu sesión: ${rangoHoras(r.reserva.inicia, r.reserva.termina)} · ${r.pista.nombre_corto}. Tu entorno ya se está cargando.` };
+    return { ...base, texto: `Tu sesión: ${rangoHoras(r.reserva.inicia, r.reserva.termina)} · ${r.pista.nombre_corto}. Ya puedes abrir el garage.` };
   }
   if (r.estado === 'sin_reserva' && r.proxima) {
     return {

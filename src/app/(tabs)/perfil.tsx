@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Award, ChevronRight, LogOut, type LucideIcon } from 'lucide-react-native';
+import { Award, ChevronRight, LogOut, ShieldCheck, type LucideIcon } from 'lucide-react-native';
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -9,6 +9,7 @@ import { Pantalla } from '@/components/ui/Pantalla';
 import { Tarjeta } from '@/components/ui/Tarjeta';
 import { Cuerpo } from '@/components/ui/Texto';
 import { useSesion, useUsuario } from '@/features/auth/SesionContext';
+import { useEsAdmin } from '@/features/auth/useEsAdmin';
 import { colores, fuentes, radios, TAP_MIN } from '@/theme/tokens';
 
 const MS_PRESION_DEMO = 1200;
@@ -16,6 +17,7 @@ const MS_PRESION_DEMO = 1200;
 export default function Perfil() {
   const { cerrarSesion } = useSesion();
   const usuario = useUsuario();
+  const esAdmin = useEsAdmin();
   const [saliendo, setSaliendo] = useState(false);
 
   const salir = async () => {
@@ -33,8 +35,11 @@ export default function Perfil() {
   return (
     <Pantalla>
       <Encabezado etiqueta="Cuenta" titulo="Perfil" conAtras={false} />
-      {/* Mantener presionada la tarjeta abre el Modo demo (pantalla oculta). */}
-      <Pressable onLongPress={() => router.push('/demo')} delayLongPress={MS_PRESION_DEMO} accessibilityHint="Mantén presionado para el modo demo">
+      {/* Mantener presionada la tarjeta abre el Modo demo (pantalla oculta). Solo admins: la base de datos lo exige igual. */}
+      <Pressable
+        onLongPress={esAdmin ? () => router.push('/demo') : undefined}
+        delayLongPress={MS_PRESION_DEMO}
+        accessibilityHint={esAdmin ? 'Mantén presionado para el modo demo' : undefined}>
         <Tarjeta style={estilos.usuario}>
           <Avatar usuario={usuario} />
           <View style={estilos.flex}>
@@ -43,6 +48,7 @@ export default function Perfil() {
           </View>
         </Tarjeta>
       </Pressable>
+      {esAdmin ? <Fila icono={ShieldCheck} texto="Auditoría de privacidad" nota="Admin" onPress={() => router.push('/admin')} /> : null}
       <Fila icono={Award} texto="Créditos y licencias" onPress={() => router.push('/creditos')} />
       <Fila icono={LogOut} texto={saliendo ? 'Cerrando sesión…' : 'Cerrar sesión'} peligro onPress={salir} />
     </Pantalla>

@@ -9,13 +9,13 @@ import { Cifra, Cuerpo } from '@/components/ui/Texto';
 import { prepararDemo, type ModoDemo } from '@/features/checkin/api';
 import { colores } from '@/theme/tokens';
 
-// Pantalla OCULTA (se abre manteniendo presionada la tarjeta del usuario en Perfil).
+// Pantalla OCULTA, solo para admins (se abre manteniendo presionada la tarjeta del usuario en Perfil).
 // Prepara reservas para probar los QRs de docs/qrs-prueba sin esperar al horario real.
 
 const ESPERADO: Record<ModoDemo, [string, string][]> = {
   valido: [
     ['CAB-02', 'valido'],
-    ['CAB-01', 'ajena'],
+    ['CAB-01 (simulador físico, ya no se bloquea)', 'sin_reserva'],
     ['CAB-03', 'mantenimiento'],
     ['firma falsa / CAB-99 / URL ajena / malformado', 'invalido'],
   ],
