@@ -65,7 +65,10 @@ Después, en la app, como admin: Perfil → mantener presionada tu tarjeta → *
 - `scripts/simulador-esp32.mjs`, `scripts/medir-latencia.mjs`, `tests-e2e/`.
 - Para el firmware: **[docs/cambios-firmware.md](docs/cambios-firmware.md)**. Contrato: **[docs/contrato-mqtt-v1.md](docs/contrato-mqtt-v1.md)**.
 
-## Pendientes
+## Estado y pendientes
+
+Resumen para el equipo: **[docs/para-sebas.md](docs/para-sebas.md)**. App ejecutable sin servidor: **[docs/evaluacion-app-ejecutable.md](docs/evaluacion-app-ejecutable.md)**.
+
 
 - [ ] Usuario de broker para la app (Sebas, con Huber Girón) y cargarlo en los secretos de la función.
 - [ ] Cambios de firmware 0 a 7 (Sebas). Sin el 0, Habilitar/Standby no hacen nada; sin el 3 y el 5, modo y efectos de LED no se aplican.
