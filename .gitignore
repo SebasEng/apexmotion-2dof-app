@@ -46,3 +46,8 @@ yarn-error.*
 .env
 .env.*
 !.env.example
+
+# proyecto final
+latencia-paro*.csv
+supabase/functions/.env
+secrets.h
