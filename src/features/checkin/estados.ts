@@ -43,7 +43,7 @@ export function presentarRespuesta(r: RespuestaCheckin, ahora = new Date()): Pre
   const cabina = r.estado === 'invalido' ? '' : r.cabina_id;
   const base = presentarEstado(r.estado, cabina);
   if (r.estado === 'valido') {
-    return { ...base, texto: `Tu sesión: ${rangoHoras(r.reserva.inicia, r.reserva.termina)} · ${r.pista.nombre_corto}. Ya puedes abrir el garage.` };
+    return { ...base, texto: `Tu sesión: ${rangoHoras(r.reserva.inicia, r.reserva.termina)}. Ya puedes abrir el garage.` };
   }
   if (r.estado === 'sin_reserva' && r.proxima) {
     return {

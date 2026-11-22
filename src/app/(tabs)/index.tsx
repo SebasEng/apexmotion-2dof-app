@@ -1,65 +1,81 @@
 import { router } from 'expo-router';
-import { ArrowRight, Bell, Calendar, Flag, ScanLine, type LucideIcon } from 'lucide-react-native';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Activity, Calendar, Flag, Lightbulb, OctagonX, Power, ScanLine, ShieldCheck, type LucideIcon } from 'lucide-react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Avatar } from '@/components/Avatar';
-import { Bandera } from '@/components/Bandera';
-import { VistaEscena3D } from '@/components/escena3d/VistaEscena3D';
 import { Boton } from '@/components/ui/Boton';
-import { BotonIcono } from '@/components/ui/BotonIcono';
 import { Pantalla } from '@/components/ui/Pantalla';
 import { Tarjeta } from '@/components/ui/Tarjeta';
-import { Cuerpo, Etiqueta, Titulo } from '@/components/ui/Texto';
-import { buscarPista } from '@/data/pistas';
+import { Cifra, Cuerpo, Etiqueta, Titulo } from '@/components/ui/Texto';
+import { MANUAL, PASOS_GARAGE, type EntradaManual, type IconoManual } from '@/data/manual';
 import { useUsuario } from '@/features/auth/SesionContext';
 import { proximaReserva } from '@/features/reservas/disponibilidad';
 import { useMisReservas } from '@/features/reservas/useMisReservas';
 import { esHoy, rangoHoras, saludoSegunHora } from '@/lib/fechas';
-import { colores, fuentes, radios, TAP_MIN } from '@/theme/tokens';
+import { colores, fuentes, radios } from '@/theme/tokens';
 
-export default function Paddock() {
+const ICONOS: Record<IconoManual, LucideIcon> = {
+  paro: OctagonX,
+  habilitar: Power,
+  modo: Flag,
+  luces: Lightbulb,
+  telemetria: Activity,
+  seguridad: ShieldCheck,
+};
+
+/** Inicio: manual de lo que se controla en el garage + cómo llegar a él. */
+export default function Inicio() {
+  const usuario = useUsuario();
   return (
     <Pantalla>
-      <Cabecera />
-      <TarjetaCircuito />
-      <ProximaSesion />
-      <View style={estilos.accesos}>
-        <AccesoRapido icono={Flag} texto="Elegir pista" onPress={() => router.navigate('/pistas')} />
-        <AccesoRapido icono={Calendar} texto="Reservar cabina" onPress={() => router.push('/reservar')} />
+      <View style={estilos.cabecera}>
+        <Avatar usuario={usuario} />
+        <View style={estilos.flex}>
+          <Cuerpo color={colores.textoSecundario}>{saludoSegunHora()}</Cuerpo>
+          <Titulo tamano={30} style={estilos.sinMayus}>{`Hola, ${usuario.primerNombre}`}</Titulo>
+        </View>
       </View>
+
+      <ProximaSesion />
+
+      <Etiqueta>Cómo entrar al garage</Etiqueta>
+      <Tarjeta style={estilos.gap}>
+        {PASOS_GARAGE.map((p, i) => (
+          <View key={p.titulo} style={estilos.paso}>
+            <View style={estilos.numero}>
+              <Cifra color={colores.blanco}>{String(i + 1)}</Cifra>
+            </View>
+            <View style={estilos.flex}>
+              <Cuerpo style={estilos.semi}>{p.titulo}</Cuerpo>
+              <Cuerpo color={colores.textoSecundario} style={estilos.nota}>{p.texto}</Cuerpo>
+            </View>
+          </View>
+        ))}
+      </Tarjeta>
+
+      <Etiqueta>Manual · Lo que puedes controlar</Etiqueta>
+      {MANUAL.map((e) => (
+        <EntradaDeManual key={e.id} entrada={e} />
+      ))}
     </Pantalla>
   );
 }
 
-function Cabecera() {
-  const usuario = useUsuario();
+function EntradaDeManual({ entrada }: { entrada: EntradaManual }) {
+  const Icono = ICONOS[entrada.id];
+  const critico = entrada.id === 'paro' || entrada.id === 'seguridad';
   return (
-    <View style={estilos.cabecera}>
-      <Avatar usuario={usuario} />
-      <View style={estilos.saludo}>
-        <Cuerpo color={colores.textoSecundario}>{saludoSegunHora()}</Cuerpo>
-        <Titulo tamano={30} style={estilos.sinMayus}>{`Hola, ${usuario.primerNombre}`}</Titulo>
-      </View>
-      <BotonIcono icono={Bell} etiqueta="Notificaciones" onPress={() => Alert.alert('Notificaciones', 'Sin avisos por ahora.')} />
-    </View>
-  );
-}
-
-function TarjetaCircuito() {
-  return (
-    <Tarjeta style={estilos.tarjetaCircuito}>
-      <View style={estilos.filaEntre}>
-        <Etiqueta color={colores.textoSecundario}>Vista superior · En pista</Etiqueta>
-        <Etiqueta color={colores.rojoTexto}>● Live</Etiqueta>
-      </View>
-      <VistaEscena3D escena="circuito" style={estilos.escena} />
-      <View style={estilos.filaEntre}>
-        <View>
-          <Titulo tamano={28} style={estilos.sinMayus}>Monoplaza ’26</Titulo>
-          <Cuerpo color={colores.textoSecundario}>Toca para ver el garage</Cuerpo>
+    <Tarjeta style={[estilos.gap, critico && estilos.bordeRojo]}>
+      <View style={estilos.paso}>
+        <View style={[estilos.icono, critico && { backgroundColor: colores.rojoTinte }]}>
+          <Icono size={22} color={critico ? colores.rojoTexto : colores.texto} />
         </View>
-        <Boton texto="Ver garage" iconoDer={ArrowRight} onPress={() => router.push('/garage')} />
+        <Cuerpo style={[estilos.semi, estilos.flex]}>{entrada.titulo}</Cuerpo>
       </View>
+      <Cuerpo color={colores.textoSecundario}>{entrada.queHace}</Cuerpo>
+      {entrada.reglas.map((r) => (
+        <Cuerpo key={r} color={colores.textoTerciario} style={estilos.nota}>{`•  ${r}`}</Cuerpo>
+      ))}
     </Tarjeta>
   );
 }
@@ -67,75 +83,42 @@ function TarjetaCircuito() {
 function ProximaSesion() {
   const { cargando, error, reservas, ahora, recargar } = useMisReservas();
   const proxima = proximaReserva(reservas, ahora);
-  const pista = proxima ? buscarPista(proxima.pista_id ?? undefined) : undefined;
-
-  if (error && !proxima) {
-    return (
-      <Tarjeta style={estilos.gap}>
-        <Etiqueta color={colores.amarillo}>Tu próxima sesión</Etiqueta>
-        <Cuerpo color={colores.rojoTexto}>{error}</Cuerpo>
-        <Boton variante="contorno" texto="Reintentar" onPress={recargar} />
-      </Tarjeta>
-    );
-  }
-
-  if (!proxima || !pista) {
-    return (
-      <Tarjeta style={estilos.gap}>
-        <Etiqueta color={colores.amarillo}>Tu próxima sesión</Etiqueta>
-        <Cuerpo color={colores.textoSecundario}>{cargando ? 'Buscando tus reservas…' : 'No tienes sesiones próximas.'}</Cuerpo>
-        <Boton variante="contorno" texto="Reservar cabina" iconoIzq={Calendar} onPress={() => router.push('/reservar')} />
-      </Tarjeta>
-    );
-  }
 
   return (
     <Tarjeta style={estilos.gap}>
-      <View style={estilos.filaEntre}>
-        <Etiqueta color={colores.amarillo}>Tu próxima sesión</Etiqueta>
-        <Cuerpo color={colores.textoSecundario}>{esHoy(proxima.inicia) ? 'Hoy' : new Date(proxima.inicia).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric' })}</Cuerpo>
-      </View>
-      <View style={estilos.filaPista}>
-        <Bandera codigo={pista.codigoPais} ancho={44} />
-        <View style={estilos.flex}>
-          <Cuerpo style={estilos.nombrePista}>{pista.nombre}</Cuerpo>
-          <Cuerpo color={colores.textoSecundario}>{`${rangoHoras(proxima.inicia, proxima.termina)} · Cabina ${proxima.cabina_id}`}</Cuerpo>
-        </View>
-      </View>
-      <Boton variante="contorno" texto="Escanear QR al llegar" iconoIzq={ScanLine} onPress={() => router.push('/escaner')} />
+      <Etiqueta color={colores.amarillo}>Tu próxima sesión</Etiqueta>
+      {error && !proxima ? (
+        <>
+          <Cuerpo color={colores.rojoTexto}>{error}</Cuerpo>
+          <Boton variante="contorno" texto="Reintentar" onPress={recargar} />
+        </>
+      ) : proxima ? (
+        <>
+          <Cuerpo style={estilos.semi}>{`Cabina ${proxima.cabina_id}`}</Cuerpo>
+          <Cuerpo color={colores.textoSecundario}>
+            {`${esHoy(proxima.inicia) ? 'Hoy' : new Date(proxima.inicia).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' })} · ${rangoHoras(proxima.inicia, proxima.termina)}`}
+          </Cuerpo>
+          <Boton texto="Escanear QR al llegar" iconoIzq={ScanLine} onPress={() => router.push('/escaner')} />
+        </>
+      ) : (
+        <>
+          <Cuerpo color={colores.textoSecundario}>{cargando ? 'Buscando tus reservas…' : 'No tienes sesiones próximas.'}</Cuerpo>
+          <Boton texto="Reservar cabina" iconoIzq={Calendar} onPress={() => router.push('/reservar')} />
+        </>
+      )}
     </Tarjeta>
-  );
-}
-
-function AccesoRapido({ icono: Icono, texto, onPress }: { icono: LucideIcon; texto: string; onPress: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" onPress={onPress} style={({ pressed }) => [estilos.acceso, pressed && { opacity: 0.7 }]}>
-      <Icono size={26} color={colores.rojoTexto} />
-      <Cuerpo style={estilos.nombrePista}>{texto}</Cuerpo>
-    </Pressable>
   );
 }
 
 const estilos = StyleSheet.create({
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  saludo: { flex: 1 },
-  sinMayus: { textTransform: 'none' },
-  tarjetaCircuito: { gap: 14 },
-  escena: { height: 230, borderRadius: 16 },
-  filaEntre: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  gap: { gap: 14 },
-  filaPista: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   flex: { flex: 1 },
-  nombrePista: { fontFamily: fuentes.cuerpoSemi, fontSize: 17 },
-  accesos: { flexDirection: 'row', gap: 12 },
-  acceso: {
-    flex: 1,
-    minHeight: TAP_MIN * 2,
-    gap: 12,
-    padding: 16,
-    borderRadius: radios.xl,
-    backgroundColor: colores.superficie,
-    borderWidth: 1,
-    borderColor: colores.linea,
-  },
+  sinMayus: { textTransform: 'none' },
+  gap: { gap: 10 },
+  semi: { fontFamily: fuentes.cuerpoSemi, fontSize: 17 },
+  nota: { fontSize: 14, lineHeight: 19 },
+  paso: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  numero: { width: 32, height: 32, borderRadius: 16, backgroundColor: colores.rojo, alignItems: 'center', justifyContent: 'center' },
+  icono: { width: 40, height: 40, borderRadius: radios.sm, backgroundColor: colores.superficieAlta, alignItems: 'center', justifyContent: 'center' },
+  bordeRojo: { borderColor: colores.rojo },
 });

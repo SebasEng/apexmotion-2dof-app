@@ -87,3 +87,30 @@ export function mensajesPorSegundo(marcas: readonly number[], ahora: number, ven
 
 /** Latido: cada cuánto lo manda la app. El tiempo límite lo decide el firmware tras medir (ver docs). */
 export const PERIODO_LATIDO_MS = 1000;
+
+// ───────────────────── Pose del chasis en 3D ─────────────────────
+// APROXIMACIÓN (a confirmar con Sebas): la desviación de cada encoder respecto a 180° se toma como la
+// inclinación del chasis. La relación real manivela → chasis depende de la geometría de las bielas;
+// cuando la tengan, basta con cambiar FACTOR_MANIVELA (o reemplazar `aChasis`).
+
+/** Rango mecánico del chasis según la E3 (cabeceo ±15°, alabeo ±18°). */
+export const LIMITE_CABECEO = 15;
+export const LIMITE_ALABEO = 18;
+export const FACTOR_MANIVELA = 1;
+/** Paso de redondeo: evita mandar al WebView cambios invisibles (y menos mensajes por el puente). */
+export const PASO_GRADOS = 0.5;
+
+export type Pose = { cabeceo: number; alabeo: number };
+
+const acotar = (v: number, lim: number) => Math.min(lim, Math.max(-lim, v));
+const redondear = (v: number) => Math.round(v / PASO_GRADOS) * PASO_GRADOS + 0; // + 0 quita el -0
+
+function aChasis(desviacion: number | null, limite: number): number {
+  return desviacion === null ? 0 : redondear(acotar(desviacion * FACTOR_MANIVELA, limite));
+}
+
+/** Motor 1 = cabeceo (pitch) y Motor 2 = alabeo (roll), como en la E1. Sin dato, el chasis queda nivelado. */
+export function poseChasis(t: Telemetria | null): Pose {
+  if (!t) return { cabeceo: 0, alabeo: 0 };
+  return { cabeceo: aChasis(inclinacion(t.angulo.m1), LIMITE_CABECEO), alabeo: aChasis(inclinacion(t.angulo.m2), LIMITE_ALABEO) };
+}

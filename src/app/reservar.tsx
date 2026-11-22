@@ -1,4 +1,3 @@
-import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
@@ -7,7 +6,6 @@ import { Encabezado } from '@/components/ui/Encabezado';
 import { Pantalla } from '@/components/ui/Pantalla';
 import { Segmentado } from '@/components/ui/Segmentado';
 import { Cifra, Cuerpo } from '@/components/ui/Texto';
-import { buscarPista, PISTAS } from '@/data/pistas';
 import { useConfirmarReserva } from '@/features/reservas/useConfirmarReserva';
 import { estadoDeHorario, inicioAhora } from '@/features/reservas/disponibilidad';
 import { HORA_APERTURA, SelectorHoraInicio } from '@/features/reservas/SelectorHoraInicio';
@@ -24,8 +22,6 @@ const DURACIONES: readonly { valor: Duracion; texto: string }[] = [
 ];
 
 export default function Reservar() {
-  const { pista: pistaParam } = useLocalSearchParams<{ pista?: string }>();
-  const pista = buscarPista(pistaParam) ?? PISTAS[0];
   const [dias] = useState(() => proximosDias(DIAS_VISIBLES));
   const [diaIdx, setDiaIdx] = useState(0);
   const [hora, setHora] = useState<string | null>(null);
@@ -44,7 +40,7 @@ export default function Reservar() {
   // Con error de carga no se ofrece reservar: la disponibilidad mostrada podría ser vieja.
   const seleccionValida = !error && hora !== null && estadoDe(hora) === 'libre';
   const alConfirmar = () => {
-    if (hora && seleccionValida) void confirmar({ dia, hora, minutos, cabinaId: cabinaSel, pistaId: pista.id });
+    if (hora && seleccionValida) void confirmar({ dia, hora, minutos, cabinaId: cabinaSel });
   };
 
   const resumen = hora ? `${diaCorto(dia)} ${dia.getDate()} ${mesCorto(dia)} · ${hora} · ${duracion} min` : 'Elige una hora';
@@ -63,7 +59,7 @@ export default function Reservar() {
           <Boton texto={enviando ? 'Reservando…' : 'Confirmar reserva'} onPress={alConfirmar} deshabilitado={!seleccionValida || enviando} />
         </>
       }>
-      <Encabezado etiqueta={pista.nombreCorto} titulo="Reservar cabina" />
+      <Encabezado etiqueta="Simulador 2DOF" titulo="Reservar cabina" />
       <Seccion titulo={`Día · ${mesLargo(dia)}`}>
         <SelectorDias dias={dias} indice={diaIdx} onCambio={(i) => { setDiaIdx(i); setHora(null); }} />
       </Seccion>

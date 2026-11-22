@@ -40,9 +40,9 @@ do $$ begin
   raise notice 'OK F2: un piloto no puede darse rol de admin, no ve perfiles ajenos ni usa la demo';
 end $$;
 
--- A reserva CAB-02 (cabina simulada) desde ahora, 30 min.
-insert into public.reservas (cabina_id, pista_id, inicia, termina)
-values ('CAB-02', 'monza', date_trunc('minute', now()), date_trunc('minute', now()) + interval '30 minutes');
+-- A reserva CAB-02 (cabina simulada) desde ahora, 30 min. Sin pista (migración 12).
+insert into public.reservas (cabina_id, inicia, termina)
+values ('CAB-02', date_trunc('minute', now()), date_trunc('minute', now()) + interval '30 minutes');
 
 do $$ declare v jsonb; begin
   -- Antes del QR no hay garage.

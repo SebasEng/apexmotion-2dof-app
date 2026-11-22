@@ -2,13 +2,11 @@ import { router } from 'expo-router';
 import { CalendarPlus } from 'lucide-react-native';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Bandera } from '@/components/Bandera';
 import { Boton } from '@/components/ui/Boton';
 import { Encabezado } from '@/components/ui/Encabezado';
 import { Pantalla } from '@/components/ui/Pantalla';
 import { Tarjeta } from '@/components/ui/Tarjeta';
 import { Cifra, Cuerpo } from '@/components/ui/Texto';
-import { buscarPista } from '@/data/pistas';
 import { cancelarReserva, type Reserva } from '@/features/reservas/api';
 import { useMisReservas } from '@/features/reservas/useMisReservas';
 import { esHoy, rangoHoras } from '@/lib/fechas';
@@ -67,15 +65,13 @@ export default function Reservas() {
 }
 
 function FilaReserva({ reserva, situacion: s, onCancelar }: { reserva: Reserva; situacion: Situacion; onCancelar: () => void }) {
-  const pista = buscarPista(reserva.pista_id ?? undefined);
   const etiqueta = ETIQUETAS[s];
   const fecha = esHoy(reserva.inicia) ? 'Hoy' : new Date(reserva.inicia).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' });
   return (
     <Tarjeta style={estilos.tarjeta}>
       <View style={estilos.fila}>
-        {pista ? <Bandera codigo={pista.codigoPais} ancho={40} /> : null}
         <View style={estilos.flex}>
-          <Cuerpo style={estilos.nombre}>{pista?.nombre ?? 'Pista'}</Cuerpo>
+          <Cuerpo style={estilos.nombre}>{`Cabina ${reserva.cabina_id}`}</Cuerpo>
           <Cuerpo color={colores.textoSecundario}>{`${fecha} · ${rangoHoras(reserva.inicia, reserva.termina)}`}</Cuerpo>
         </View>
         <View style={estilos.derecha}>

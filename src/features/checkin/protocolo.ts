@@ -38,7 +38,8 @@ const ProximaRespuesta = z.object({
 
 /** Respuesta de la RPC validada DESPUÉS de la red. Cualquier forma inesperada se trata como inválida. */
 export const EsquemaRespuestaCheckin = z.discriminatedUnion('estado', [
-  z.object({ estado: z.literal('valido'), cabina_id: CabinaId, reserva: ReservaRespuesta, pista: PistaRespuesta }),
+  // Proyecto final: las reservas ya no tienen pista (migración 12); se acepta null por compatibilidad.
+  z.object({ estado: z.literal('valido'), cabina_id: CabinaId, reserva: ReservaRespuesta, pista: PistaRespuesta.nullish() }),
   z.object({ estado: z.literal('expirado'), cabina_id: CabinaId }),
   z.object({ estado: z.literal('ajena'), cabina_id: CabinaId }),
   z.object({ estado: z.literal('sin_reserva'), cabina_id: CabinaId, proxima: ProximaRespuesta.nullish() }),

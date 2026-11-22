@@ -5,12 +5,19 @@ import { ActivityIndicator, StyleSheet, Text, View, type StyleProp, type ViewSty
 
 import { ESTADO_INICIAL, fpsValido, registrarLectura, type EstadoCalidad } from '@/components/escena3d/calidad';
 import Escena3D from '@/components/escena3d/Escena3D';
-import type { Calidad, EscenaId, Vista } from '@/components/escena3d/tipos';
+import type { Calidad, Vista } from '@/components/escena3d/tipos';
 import { Cuerpo } from '@/components/ui/Texto';
 import { colores, fuentes } from '@/theme/tokens';
 
-/** `interactiva`: solo el Garage recibe toques; en las demás pantallas el WebView no debe tragarse el scroll. */
-type Props = { escena: EscenaId; vista?: Vista; autoRotar?: boolean; interactiva?: boolean; style?: StyleProp<ViewStyle> };
+/** `interactiva`: recibe toques para girar la cámara (si no, el WebView no se traga el scroll). */
+type Props = {
+  vista?: Vista;
+  cabeceo?: number;
+  alabeo?: number;
+  enMovimiento?: boolean;
+  interactiva?: boolean;
+  style?: StyleProp<ViewStyle>;
+};
 
 const LARGO_MAX_ERROR = 200;
 const MS_MAXIMO_CARGA = 15_000;
@@ -20,8 +27,7 @@ const MS_MAXIMO_CARGA = 15_000;
 let calidadRecordada: Calidad = ESTADO_INICIAL.calidad;
 
 /**
- * La escena solo existe mientras la pantalla está enfocada: al irse a otra (p. ej. del Paddock al
- * Garage) el WebView se desmonta y libera su contexto WebGL, así no compiten dos escenas por la GPU.
+ * La escena solo existe mientras la pantalla está enfocada: al irse a otra el WebView se desmonta y libera su contexto WebGL, así no compiten dos escenas por la GPU.
  */
 export function VistaEscena3D({ style, interactiva = false, ...props }: Props) {
   const enFoco = useIsFocused();
@@ -30,13 +36,13 @@ export function VistaEscena3D({ style, interactiva = false, ...props }: Props) {
       style={[estilos.caja, style]}
       pointerEvents={interactiva ? 'auto' : 'none'}
       accessible
-      accessibilityLabel={interactiva ? 'Vista 3D del monoplaza. Desliza para girar y pellizca para acercar.' : 'Animación 3D del monoplaza'}>
+      accessibilityLabel={interactiva ? 'Vista 3D del chasis del simulador. Desliza para girar y pellizca para acercar.' : 'Vista 3D del chasis del simulador'}>
       {enFoco ? <EscenaMontada {...props} /> : null}
     </View>
   );
 }
 
-function EscenaMontada({ escena, vista = 'isometrica', autoRotar = false }: Omit<Props, 'style' | 'interactiva'>) {
+function EscenaMontada({ vista = 'isometrica', cabeceo = 0, alabeo = 0, enMovimiento = false }: Omit<Props, 'style' | 'interactiva'>) {
   const [calidad, setCalidad] = useState<EstadoCalidad>(() => ({ ...ESTADO_INICIAL, calidad: calidadRecordada }));
   const [listo, setListo] = useState(false);
   const [agotado, setAgotado] = useState(false);
@@ -68,9 +74,10 @@ function EscenaMontada({ escena, vista = 'isometrica', autoRotar = false }: Omit
   return (
     <>
       <Escena3D
-        escena={escena}
         vista={vista}
-        autoRotar={autoRotar}
+        cabeceo={cabeceo}
+        alabeo={alabeo}
+        enMovimiento={enMovimiento}
         calidad={calidad.calidad}
         onListo={alListo}
         onFps={alFps}

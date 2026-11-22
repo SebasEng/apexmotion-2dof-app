@@ -52,11 +52,8 @@ function Navegacion() {
       </Stack.Protected>
       <Stack.Protected guard={haySesion}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="garage" options={{ animation: 'slide_from_bottom' }} />
-        <Stack.Screen name="pista/[id]" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="reservar" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="escaner" options={{ animation: 'slide_from_bottom' }} />
-        <Stack.Screen name="entorno" />
         <Stack.Screen name="demo" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="creditos" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="control/[cabina]" options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />

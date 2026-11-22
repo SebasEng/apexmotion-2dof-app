@@ -1,5 +1,5 @@
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
-import { Calendar, Flag, House, ScanLine, User, type LucideIcon } from 'lucide-react-native';
+import { Calendar, Gauge, House, ScanLine, User, type LucideIcon } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,9 +9,9 @@ type Config = { titulo: string; icono: LucideIcon; central?: boolean };
 
 const PESTANAS: Record<string, Config> = {
   index: { titulo: 'Inicio', icono: House },
-  pistas: { titulo: 'Pistas', icono: Flag },
-  escanear: { titulo: 'Escanear', icono: ScanLine, central: true },
   reservas: { titulo: 'Reservas', icono: Calendar },
+  escanear: { titulo: 'Escanear', icono: ScanLine, central: true },
+  garage: { titulo: 'Garage', icono: Gauge },
   perfil: { titulo: 'Perfil', icono: User },
 };
 

@@ -7,15 +7,17 @@ App en React Native (Expo SDK 58, corre en **Expo Go**) para reservar la cabina 
 ## Flujo
 
 1. **Login con Google** (Supabase, OAuth web con PKCE).
-2. **Reservar** una cabina en un horario.
-3. En tu horario, **escanear el QR** de la cabina. El check-in queda registrado.
-4. Se abre el **garage (mesa de control)** de esa cabina:
+2. **Inicio = manual** de lo que puedes controlar en el garage y cómo entrar (pestañas: Inicio, Reservas, Escanear, Garage, Perfil).
+3. **Reservar** una cabina en un horario (sin pistas: cabina, día, hora y duración).
+4. En tu horario, **escanear el QR** de la cabina. El check-in queda registrado.
+5. Se abre el **garage (mesa de control)** de esa cabina:
+   - **Estado del simulador en 3D**: el chasis con el monoplaza se inclina con la telemetría (cabeceo = M1, alabeo = M2).
    - **Paro remoto** siempre visible: un toque, confirmado por la telemetría. No sustituye la seta física.
    - **Habilitar / Standby**.
    - **Modo de carrera**: F4 disponible; F3, GT3, Rally y Karting "próximamente". La app manda el modo y el ESP32 aplica su PID.
    - **LEDs**: color, efecto, velocidad y brillo, o modo tacómetro.
    - **Telemetría por MQTT**: ángulos real y consigna, PWM, temperaturas, RPM, enclavamientos y calidad del enlace.
-5. **Administradores** (Hernán y Sebas): Perfil → Auditoría de privacidad, de solo lectura.
+6. **Administradores** (Hernán y Sebas): Perfil → Auditoría de privacidad, de solo lectura.
 
 ```
 App (Expo) ──HTTPS──► Supabase (Auth, RLS, RPC, Edge Function credencial-mqtt)
@@ -57,7 +59,8 @@ Después, en la app, como admin: Perfil → mantener presionada tu tarjeta → *
 
 - `src/features/garage/`: contrato MQTT, cliente (`useGarage`), paro, LEDs, modos y telemetría.
 - `src/app/control/[cabina].tsx`: mesa de control. `src/app/admin.tsx`: auditoría.
-- `supabase/migrations/20261121*`: rol admin, check-ins, `garage_sesion`, modos de carrera, bitácora de comandos y demo solo para admins.
+- `supabase/migrations/20261121*`: rol admin, check-ins, `garage_sesion`, modos de carrera, bitácora de comandos, demo solo para admins y reservas sin pista.
+- Se quitaron las pistas (pestaña, detalle, trazados, banderas) y el 3D de inicio y acceso: el 3D vive solo en el garage.
 - `supabase/functions/credencial-mqtt/`: entrega la credencial del broker.
 - `scripts/simulador-esp32.mjs`, `scripts/medir-latencia.mjs`, `tests-e2e/`.
 - Para el firmware: **[docs/cambios-firmware.md](docs/cambios-firmware.md)**. Contrato: **[docs/contrato-mqtt-v1.md](docs/contrato-mqtt-v1.md)**.
@@ -69,3 +72,4 @@ Después, en la app, como admin: Perfil → mantener presionada tu tarjeta → *
 - [ ] Medir la latencia del paro en el laboratorio y fijar el tiempo límite del latido.
 - [ ] Probar en iPhone (Android probado con la optativa en Samsung A51).
 - [ ] QR definitivo de CAB-01 con clave nueva (no la de demostración).
+- [ ] Confirmar con Sebas la relación ángulo de manivela → inclinación del chasis (`FACTOR_MANIVELA` en `estadoGarage.ts`; hoy 1:1).

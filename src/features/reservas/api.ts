@@ -60,12 +60,12 @@ export async function obtenerMisReservas(): Promise<Resultado<Reserva[]>> {
   return validar(z.array(EsquemaReserva), data, 'mis reservas');
 }
 
-type NuevaReserva = { cabinaId: string; pistaId: string; inicia: Date; termina: Date };
+type NuevaReserva = { cabinaId: string; inicia: Date; termina: Date };
 
 export async function crearReserva(n: NuevaReserva): Promise<Resultado<Reserva>> {
   const { data, error } = await supabase
     .from('reservas')
-    .insert({ cabina_id: n.cabinaId, pista_id: n.pistaId, inicia: n.inicia.toISOString(), termina: n.termina.toISOString() })
+    .insert({ cabina_id: n.cabinaId, inicia: n.inicia.toISOString(), termina: n.termina.toISOString() })
     .select(COLUMNAS_RESERVA)
     .single();
   if (error) return { ok: false, mensaje: traducirErrorReserva(error) };

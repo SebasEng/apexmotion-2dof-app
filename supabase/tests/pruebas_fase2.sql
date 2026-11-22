@@ -195,8 +195,9 @@ begin
       raise exception 'FALLÓ: % dio % y se esperaba %', v_payload, v_obtenido, v_esperado ->> v_payload;
     end if;
   end loop;
-  if public.checkin_cabina('apexmotion://cabina?v=1&id=CAB-02&k=F5yUc8JqN1eXa6RtG0wMvP') -> 'pista' ->> 'id' <> 'hermanos-rodriguez' then
-    raise exception 'FALLÓ: valido no incluye la pista';
+  -- Proyecto final (migración 12): la demo ya no usa pista.
+  if jsonb_typeof(public.checkin_cabina('apexmotion://cabina?v=1&id=CAB-02&k=F5yUc8JqN1eXa6RtG0wMvP') -> 'pista') <> 'null' then
+    raise exception 'FALLÓ: la demo no debía traer pista';
   end if;
   raise notice 'OK 8: modo demo valido → CAB-02 valido, CAB-01 (físico) sin bloqueo, CAB-03 mantenimiento, 4 QRs inválidos';
 end $$;

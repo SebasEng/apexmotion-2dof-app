@@ -6,7 +6,7 @@ import { crearReserva } from '@/features/reservas/api';
 import { rangoDeHorario } from '@/features/reservas/disponibilidad';
 import { diaCorto } from '@/lib/fechas';
 
-type Datos = { dia: Date; hora: string; minutos: number; cabinaId: string; pistaId: string };
+type Datos = { dia: Date; hora: string; minutos: number; cabinaId: string };
 
 /**
  * Confirma una reserva una sola vez: el candado es un ref (síncrono), así dos toques rápidos
@@ -17,13 +17,13 @@ export function useConfirmarReserva(alFallar: () => void) {
   const enCurso = useRef(false);
 
   const confirmar = useCallback(
-    async ({ dia, hora, minutos, cabinaId, pistaId }: Datos) => {
+    async ({ dia, hora, minutos, cabinaId }: Datos) => {
       if (enCurso.current) return;
       enCurso.current = true;
       setEnviando(true);
       try {
         const { inicia, termina } = rangoDeHorario(dia, hora, minutos);
-        const r = await crearReserva({ cabinaId, pistaId, inicia, termina });
+        const r = await crearReserva({ cabinaId, inicia, termina });
         if (r.ok) {
           Alert.alert('Reserva confirmada', `${cabinaId} · ${diaCorto(dia)} ${dia.getDate()} · ${hora}`, [{ text: 'OK', onPress: () => router.navigate('/reservas') }]);
           return;

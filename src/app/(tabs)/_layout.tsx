@@ -10,7 +10,7 @@ export default function TabsLayout() {
       tabBar={(props) => <BarraPestanas {...props} />}
       screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colores.fondo } }}>
       <Tabs.Screen name="index" />
-      <Tabs.Screen name="pistas" />
+      <Tabs.Screen name="reservas" />
       <Tabs.Screen
         name="escanear"
         listeners={{
@@ -21,7 +21,7 @@ export default function TabsLayout() {
           },
         }}
       />
-      <Tabs.Screen name="reservas" />
+      <Tabs.Screen name="garage" />
       <Tabs.Screen name="perfil" />
     </Tabs>
   );

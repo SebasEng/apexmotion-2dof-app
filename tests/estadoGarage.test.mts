@@ -77,3 +77,33 @@ describe('utilidades', () => {
     assert.equal(mensajesPorSegundo(marcas, ahora), 10);
   });
 });
+
+import { LIMITE_ALABEO, LIMITE_CABECEO, poseChasis } from '../src/features/garage/estadoGarage.ts';
+import { sesionActual } from '../src/features/garage/sesionActual.ts';
+
+describe('pose del chasis 3D', () => {
+  it('sin telemetría el chasis queda nivelado', () => assert.deepEqual(poseChasis(null), { cabeceo: 0, alabeo: 0 }));
+  it('M1 → cabeceo, M2 → alabeo, redondeado a 0.5°', () => {
+    assert.deepEqual(poseChasis(base({ s1: 186.2, s2: 175.9 })), { cabeceo: 6, alabeo: -4 });
+  });
+  it('se acota al rango mecánico de la E3', () => {
+    assert.deepEqual(poseChasis(base({ s1: 260, s2: 90 })), { cabeceo: LIMITE_CABECEO, alabeo: -LIMITE_ALABEO });
+  });
+  it('encoder caído → ese eje nivelado', () => assert.equal(poseChasis(base({ s1: null })).cabeceo, 0));
+});
+
+describe('sesión actual del garage', () => {
+  const ahora = Date.parse('2026-11-22T18:00:00Z');
+  const r = (id: string, inicia: string, termina: string, estado = 'activa') => ({ id, cabina_id: 'CAB-02', inicia, termina, estado });
+  const enCurso = r('a', '2026-11-22T17:45:00Z', '2026-11-22T18:15:00Z');
+  it('con check-in → abierta', () => assert.equal(sesionActual([enCurso], new Set(['a']), ahora).tipo, 'abierta'));
+  it('en horario sin check-in → falta QR', () => assert.equal(sesionActual([enCurso], new Set(), ahora).tipo, 'falta_qr'));
+  it('10 min antes ya cuenta; 11 min antes no', () => {
+    assert.equal(sesionActual([r('b', '2026-11-22T18:10:00Z', '2026-11-22T18:40:00Z')], new Set(), ahora).tipo, 'falta_qr');
+    assert.equal(sesionActual([r('c', '2026-11-22T18:11:00Z', '2026-11-22T18:41:00Z')], new Set(), ahora).tipo, 'ninguna');
+  });
+  it('cancelada o terminada → ninguna', () => {
+    assert.equal(sesionActual([r('d', '2026-11-22T17:45:00Z', '2026-11-22T18:15:00Z', 'cancelada')], new Set(['d']), ahora).tipo, 'ninguna');
+    assert.equal(sesionActual([r('e', '2026-11-22T17:00:00Z', '2026-11-22T18:00:00Z')], new Set(['e']), ahora).tipo, 'ninguna');
+  });
+});

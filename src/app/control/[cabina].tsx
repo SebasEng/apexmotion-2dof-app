@@ -9,10 +9,13 @@ import { BotonIcono } from '@/components/ui/BotonIcono';
 import { Pantalla } from '@/components/ui/Pantalla';
 import { Tarjeta } from '@/components/ui/Tarjeta';
 import { Cifra, Cuerpo, Etiqueta, Titulo } from '@/components/ui/Texto';
+import { VistaEscena3D } from '@/components/escena3d/VistaEscena3D';
+import type { Vista } from '@/components/escena3d/tipos';
+import { Segmentado } from '@/components/ui/Segmentado';
 import { BotonParo } from '@/features/garage/BotonParo';
 import { habilitar, led, modoCarrera, paro, reanudar, standby } from '@/features/garage/contrato';
 import { TEXTOS_MOTIVO } from '@/features/garage/credencial';
-import { estadoParo, fasePanel, mensajesPorSegundo, type FasePanel } from '@/features/garage/estadoGarage';
+import { estadoParo, fasePanel, mensajesPorSegundo, poseChasis, type FasePanel } from '@/features/garage/estadoGarage';
 import { PanelLeds } from '@/features/garage/PanelLeds';
 import { PanelTelemetria } from '@/features/garage/PanelTelemetria';
 import { SelectorModo } from '@/features/garage/SelectorModo';
@@ -24,6 +27,13 @@ import { colores, radios } from '@/theme/tokens';
 
 // El id llega por la URL: se valida antes de usarlo.
 const Parametros = z.object({ cabina: z.string().regex(/^CAB-\d{2}$/) });
+
+const VISTAS_3D: readonly { valor: Vista; texto: string }[] = [
+  { valor: 'isometrica', texto: 'Iso' },
+  { valor: 'lateral', texto: 'Lateral' },
+  { valor: 'frontal', texto: 'Frontal' },
+  { valor: 'cabina', texto: 'Cabina' },
+];
 
 const FASES: Record<FasePanel, { texto: string; color: string }> = {
   sin_enlace: { texto: 'Sin enlace', color: colores.textoTerciario },
@@ -54,6 +64,7 @@ function Garage({ cabinaId }: { cabinaId: string }) {
   const [paroEnviadoEn, setParoEnviadoEn] = useState<number | null>(null);
   const [modoElegido, setModoElegido] = useState<string | null>(null);
   const [aviso, setAviso] = useState<string | null>(null);
+  const [vista, setVista] = useState<Vista>('isometrica');
 
   const conectado = g.enlace === 'conectado';
   const edadMs = g.recibidaEn === null ? null : Math.max(0, ahora - g.recibidaEn);
@@ -62,6 +73,8 @@ function Garage({ cabinaId }: { cabinaId: string }) {
   const disponibles = useMemo(() => modos.filter((m) => m.disponible).map((m) => m.id), [modos]);
   const restante = g.cabina ? cuentaRegresiva(new Date(g.cabina.expira).getTime() - ahora) : null;
   const sinEnlaceAviso = 'Sin enlace: el comando no salió.';
+  const telemetriaFresca = fase === 'sin_datos' || fase === 'sin_enlace' ? null : g.telemetria;
+  const pose = poseChasis(telemetriaFresca);
 
   const mandar = (ok: boolean) => setAviso(ok ? null : sinEnlaceAviso);
 
@@ -105,6 +118,15 @@ function Garage({ cabinaId }: { cabinaId: string }) {
         <Cuerpo color={colores.amarillo}>{g.enlace === 'reconectando' ? 'Reconectando con el broker…' : 'Conectando con el broker…'}</Cuerpo>
       ) : null}
 
+      <Etiqueta>Estado del simulador</Etiqueta>
+      <View style={estilos.escena}>
+        <VistaEscena3D vista={vista} cabeceo={pose.cabeceo} alabeo={pose.alabeo} enMovimiento={fase === 'activo'} interactiva style={estilos.escenaCaja} />
+        <View style={estilos.poseEtiqueta} pointerEvents="none">
+          <Cifra color={colores.textoSecundario}>{telemetriaFresca ? `cabeceo ${pose.cabeceo}° · alabeo ${pose.alabeo}°` : 'sin telemetría · chasis nivelado'}</Cifra>
+        </View>
+      </View>
+      <Segmentado opciones={VISTAS_3D} valor={vista} onCambio={setVista} />
+
       <Etiqueta>Control</Etiqueta>
       <Tarjeta style={estilos.gap}>
         <Cuerpo color={colores.textoSecundario}>Simulador</Cuerpo>
@@ -147,7 +169,7 @@ function Garage({ cabinaId }: { cabinaId: string }) {
       />
 
       <PanelTelemetria
-        t={fase === 'sin_datos' ? null : g.telemetria}
+        t={telemetriaFresca}
         esp32={g.esp32}
         mensajesSeg={mensajesPorSegundo(g.marcas, ahora)}
         edadMs={edadMs}
@@ -185,5 +207,8 @@ const estilos = StyleSheet.create({
   gap: { gap: 12 },
   nota: { fontSize: 13 },
   sinMayus: { textTransform: 'none' },
+  escena: { height: 260, borderRadius: radios.xl, overflow: 'hidden', borderWidth: 1, borderColor: colores.linea },
+  escenaCaja: { borderRadius: 0 },
+  poseEtiqueta: { position: 'absolute', left: 12, bottom: 10, backgroundColor: 'rgba(12,13,16,0.75)', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
   pildora: { borderWidth: 1, borderRadius: radios.sm, paddingHorizontal: 10, paddingVertical: 6 },
 });

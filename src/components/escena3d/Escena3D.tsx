@@ -7,11 +7,8 @@ import type { DOMProps } from 'expo/dom';
 import { useCallback, type CSSProperties } from 'react';
 import { ACESFilmicToneMapping, SRGBColorSpace } from 'three';
 
-import { CALIDADES, ESCENAS, VISTAS, type Calidad, type EscenaId, type Vista } from './tipos';
-import { EscenaCircuito } from './web/EscenaCircuito';
+import { CALIDADES, VISTAS, type Calidad, type Vista } from './tipos';
 import { EscenaGarage } from './web/EscenaGarage';
-import { EscenaPitLane } from './web/EscenaPitLane';
-import { EscenaPlataforma } from './web/EscenaPlataforma';
 import { instalarGuardiaRed } from './web/guardiaRed';
 import { LimiteDeError } from './web/LimiteDeError';
 import { MedidorFps } from './web/MedidorFps';
@@ -20,9 +17,12 @@ import { MedidorFps } from './web/MedidorFps';
 instalarGuardiaRed();
 
 type Props = {
-  escena?: EscenaId;
   vista?: Vista;
-  autoRotar?: boolean;
+  /** Inclinación del chasis en grados (de la telemetría). */
+  cabeceo?: number;
+  alabeo?: number;
+  /** Con el simulador moviéndose la sombra se recalcula; quieto, queda fija (ahorra GPU). */
+  enMovimiento?: boolean;
   calidad?: Calidad;
   // Acciones nativas: funciones de primer nivel, asíncronas y con argumentos serializables.
   onListo?: () => Promise<void>;
@@ -32,22 +32,19 @@ type Props = {
 };
 
 const LARGO_MAX_ERROR = 200;
+const LIMITE_GRADOS = 30;
 const DPR: Record<Calidad, number | [number, number]> = { alta: [1, 2], media: [1, 1.5], baja: 1 };
 const ESTILO: CSSProperties = { position: 'fixed', inset: 0, background: '#0C0D10', touchAction: 'none' };
 
 const elegir = <T extends string>(valor: unknown, validos: readonly T[], porDefecto: T): T =>
   validos.includes(valor as T) ? (valor as T) : porDefecto;
 
-/** Solo en desarrollo: ?escena=…&vista=… permite revisar la escena abriéndola en un navegador. */
-function parametroDev(nombre: string): string | null {
-  if (process.env.NODE_ENV === 'production' || typeof window === 'undefined') return null;
-  return new URLSearchParams(window.location.search).get(nombre);
-}
+/** Lo que cruza el puente se valida: un número raro deja el chasis nivelado. */
+const grados = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(LIMITE_GRADOS, Math.max(-LIMITE_GRADOS, v)) : 0);
 
 export default function Escena3D(props: Props) {
-  const escena = elegir(props.escena ?? parametroDev('escena'), ESCENAS, 'garage');
-  const vista = elegir(props.vista ?? parametroDev('vista'), VISTAS, 'isometrica');
-  const calidad = elegir(props.calidad ?? parametroDev('calidad'), CALIDADES, 'alta');
+  const vista = elegir(props.vista, VISTAS, 'isometrica');
+  const calidad = elegir(props.calidad, CALIDADES, 'alta');
   const { onListo, onFps, onError } = props;
 
   const listo = useCallback(() => void onListo?.(), [onListo]);
@@ -56,8 +53,6 @@ export default function Escena3D(props: Props) {
     console.warn('[escena3d]', m);
     void onError?.(m.slice(0, LARGO_MAX_ERROR));
   }, [onError]);
-
-  const comunes = { calidad, onListo: listo, onError: error };
 
   return (
     <div style={ESTILO}>
@@ -69,10 +64,15 @@ export default function Escena3D(props: Props) {
         camera={{ position: [5, 4, 7], fov: 40 }}>
         {/* Cualquier fallo de la escena se reporta al lado nativo; el WebView no queda colgado. */}
         <LimiteDeError respaldo={null} onError={error}>
-          {escena === 'garage' ? <EscenaGarage vista={vista} {...comunes} /> : null}
-          {escena === 'circuito' ? <EscenaCircuito {...comunes} /> : null}
-          {escena === 'plataforma' ? <EscenaPlataforma autoRotar={props.autoRotar ?? true} {...comunes} /> : null}
-          {escena === 'pitlane' ? <EscenaPitLane {...comunes} /> : null}
+          <EscenaGarage
+            vista={vista}
+            cabeceo={grados(props.cabeceo)}
+            alabeo={grados(props.alabeo)}
+            enMovimiento={props.enMovimiento === true}
+            calidad={calidad}
+            onListo={listo}
+            onError={error}
+          />
         </LimiteDeError>
         <MedidorFps onFps={fps} />
       </Canvas>

@@ -26,13 +26,6 @@ export const CREDITO_MODELO: Credito = {
 
 export const OTROS_CREDITOS: readonly Credito[] = [
   {
-    titulo: 'Trazados de circuitos',
-    autor: 'bacinger/f1-circuits · © 2019-2025 Tomislav Bacinger',
-    licencia: 'MIT',
-    enlaceObra: 'https://github.com/bacinger/f1-circuits',
-    notas: ['Simplificados a rutas SVG y divididos en 3 sectores aproximados (no son los oficiales de la FIA).'],
-  },
-  {
     titulo: 'Tipografías Saira Condensed, Inter y JetBrains Mono',
     autor: '© The Saira Project Authors, © The Inter Project Authors, © The JetBrains Mono Project Authors',
     licencia: 'SIL Open Font License 1.1',
@@ -45,6 +38,5 @@ export const OTROS_CREDITOS: readonly Credito[] = [
     licencia: 'MIT',
     enlaceObra: 'https://threejs.org',
   },
-  { titulo: 'Datos de pistas', autor: 'Longitud y vueltas: formula1.com (consultado el 16-nov-2026)', licencia: 'Referencia' },
-  { titulo: 'Ficha técnica del Garage', autor: 'Valores de referencia ficticios', licencia: 'No son datos oficiales del W17' },
+  { titulo: 'MQTT', autor: '© MQTT.js contributors (mqtt)', licencia: 'MIT', enlaceObra: 'https://github.com/mqttjs/MQTT.js' },
 ];

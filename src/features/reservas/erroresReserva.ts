@@ -6,7 +6,7 @@ const MENSAJES: Record<string, string> = {
   AX002: 'Ya tienes otra reserva en ese horario.',
   '42501': 'No se puede reservar ese horario: ya pasó o la cabina está en mantenimiento.',
   '23514': 'La duración debe ser de 30 o 60 minutos.',
-  '23503': 'La cabina o la pista no existen.',
+  '23503': 'La cabina no existe.',
 };
 
 const RED = 'Sin conexión. Revisa tu internet e inténtalo de nuevo.';
