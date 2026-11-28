@@ -67,6 +67,10 @@ const TelemetriaCruda = z.object({
   mode: z.string().max(12).optional(),
   stop_f: Bit.optional(),
   stop_s: Bit.optional(),
+  // NUEVO (2026-11-28): estado físico por separado. `seta` = presionada ahora (pin 23);
+  // `llave` = llave de encendido / switch del pin 15 cerrada. Sin ellos (firmware viejo) quedan en null.
+  seta: Bit.optional(),
+  llave: Bit.optional(),
 });
 
 export type Telemetria = {
@@ -75,6 +79,10 @@ export type Telemetria = {
   habilitadoSoftware: boolean;
   paro: boolean;
   paroFisico: boolean | null;
+  /** Seta presionada ahora mismo. null = el firmware no lo reporta. */
+  seta: boolean | null;
+  /** Llave de encendido cerrada. null = el firmware no lo reporta (no se bloquea nada). */
+  llave: boolean | null;
   tensionMotores: boolean;
   ventilador: boolean;
   angulo: { m1: number | null; m2: number | null };
@@ -108,6 +116,8 @@ export function interpretarTelemetria(texto: string): Telemetria | null {
     habilitadoSoftware: sw,
     paro,
     paroFisico: d.stop_f ?? null,
+    seta: d.seta ?? null,
+    llave: d.llave ?? null,
     tensionMotores: d.vmot ?? false,
     ventilador: d.fan ?? false,
     angulo: { m1: d.s1 ?? null, m2: d.s2 ?? null },

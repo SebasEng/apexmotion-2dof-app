@@ -50,6 +50,20 @@ describe('telemetría', () => {
     assert.deepEqual(t.pwm, { m1Avance: 40, m1Retroceso: 0, m2Avance: 0, m2Retroceso: 12 });
     assert.equal(t.rpm, 3450);
     assert.equal(t.paroFisico, null);
+    assert.equal(t.seta, null);
+    assert.equal(t.llave, null);
+  });
+
+  it('lee la seta y la llave por separado (2026-11-28)', () => {
+    const t = interpretarTelemetria(JSON.stringify({ sw: 1, stop: 1, stop_f: 1, seta: 1, llave: 1 }));
+    assert.ok(t);
+    assert.equal(t.seta, true);
+    assert.equal(t.llave, true);
+    const u = interpretarTelemetria(JSON.stringify({ sw: 1, stop: 1, seta: 0, llave: 0 }));
+    assert.ok(u);
+    assert.equal(u.seta, false);
+    assert.equal(u.llave, false);
+    assert.equal(interpretarTelemetria(JSON.stringify({ seta: 2 })), null);   // fuera de 0/1: se descarta
   });
 
   it('acepta el PWM plano de la E1', () => {

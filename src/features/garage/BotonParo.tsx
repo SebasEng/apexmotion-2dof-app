@@ -8,7 +8,8 @@ import { colores, fuentes, radios } from '@/theme/tokens';
 /** Reanudar exige mantener presionado: nunca se quita el paro con un toque accidental (RF-17). */
 export const MS_MANTENER_REANUDAR = 2000;
 
-type Props = { estado: EstadoParo; conEnlace: boolean; onParo: () => void; onReanudar: () => void };
+/** `puedeReanudar = false` oculta "Reanudar" (seta presionada: el firmware lo rechazaría). */
+type Props = { estado: EstadoParo; conEnlace: boolean; puedeReanudar?: boolean; onParo: () => void; onReanudar: () => void };
 
 const TEXTOS: Record<EstadoParo, { titulo: string; nota: string }> = {
   libre: { titulo: 'PARO REMOTO', nota: 'Un toque detiene el simulador. La seta física siempre tiene prioridad.' },
@@ -18,7 +19,7 @@ const TEXTOS: Record<EstadoParo, { titulo: string; nota: string }> = {
 };
 
 /** Paro remoto por software (RF-16): visible siempre, un toque, sin diálogo de confirmación. No sustituye la seta física. */
-export function BotonParo({ estado, conEnlace, onParo, onReanudar }: Props) {
+export function BotonParo({ estado, conEnlace, puedeReanudar = true, onParo, onReanudar }: Props) {
   if (!conEnlace) {
     return (
       <View style={[estilos.boton, estilos.sinEnlace]} accessibilityRole="alert">
@@ -51,7 +52,7 @@ export function BotonParo({ estado, conEnlace, onParo, onReanudar }: Props) {
           <Cuerpo color={colores.blanco} style={estilos.nota}>{t.nota}</Cuerpo>
         </View>
       </Pressable>
-      {estado === 'confirmado' ? (
+      {estado === 'confirmado' && puedeReanudar ? (
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Reanudar"

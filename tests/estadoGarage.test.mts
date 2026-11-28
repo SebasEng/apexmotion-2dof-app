@@ -28,6 +28,25 @@ describe('fase del panel', () => {
     assert.equal(fasePanel(base(), 100, 'conectado'), 'activo');
     assert.equal(fasePanel(base({ sw: 0 }), 100, 'conectado'), 'standby');
   });
+  // 2026-11-28: seta y llave por separado
+  it('llave apagada bloquea el garage, por encima de seta y paro', () => {
+    assert.equal(fasePanel(base({ llave: 0 }), 100, 'conectado'), 'llave_apagada');
+    assert.equal(fasePanel(base({ llave: 0, seta: 1, stop: 1 }), 100, 'conectado'), 'llave_apagada');
+  });
+  it('seta presionada manda sobre el paro normal', () => {
+    assert.equal(fasePanel(base({ llave: 1, seta: 1, stop: 1 }), 100, 'conectado'), 'seta');
+    assert.equal(fasePanel(base({ llave: 1, seta: 0, stop: 1 }), 100, 'conectado'), 'paro');
+  });
+  it('firmware sin seta ni llave: igual que antes, no bloquea', () => {
+    const t = base();
+    assert.equal(t.seta, null);
+    assert.equal(t.llave, null);
+    assert.equal(fasePanel(t, 100, 'conectado'), 'activo');
+  });
+  it('sin datos o sin enlace siguen mandando sobre la llave', () => {
+    assert.equal(fasePanel(base({ llave: 0 }), 2500, 'conectado'), 'sin_datos');
+    assert.equal(fasePanel(base({ llave: 0 }), 100, 'reconectando'), 'sin_enlace');
+  });
 });
 
 describe('temperatura (RF-11)', () => {
