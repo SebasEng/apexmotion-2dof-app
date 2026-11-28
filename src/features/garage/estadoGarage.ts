@@ -4,7 +4,7 @@ import type { Telemetria } from '@/features/garage/contrato';
 export type Enlace = 'conectando' | 'conectado' | 'reconectando' | 'desconectado' | 'sin_acceso';
 
 /** Fase que ve el usuario en la cabecera del garage. */
-export type FasePanel = 'sin_enlace' | 'sin_datos' | 'paro' | 'falla' | 'activo' | 'standby';
+export type FasePanel = 'sin_enlace' | 'sin_datos' | 'llave_apagada' | 'seta' | 'paro' | 'falla' | 'activo' | 'standby';
 
 /** Sin telemetría en este tiempo, los números en pantalla ya no son confiables (a 10 Hz llegan 20 mensajes en 2 s). */
 export const LIMITE_DATOS_VIEJOS_MS = 2000;
@@ -19,6 +19,10 @@ export const CENTRO_GRADOS = 180;
 export function fasePanel(t: Telemetria | null, edadMs: number, enlace: Enlace): FasePanel {
   if (enlace !== 'conectado') return 'sin_enlace';
   if (!t || edadMs > LIMITE_DATOS_VIEJOS_MS) return 'sin_datos';
+  // Llave apagada: el garage se bloquea (solo se informa). null = firmware viejo, no bloquea.
+  if (t.llave === false) return 'llave_apagada';
+  // Seta presionada: alarma, por encima de cualquier otro paro.
+  if (t.seta === true) return 'seta';
   if (t.paro) return 'paro';
   if (hayFalla(t)) return 'falla';
   return t.activo ? 'activo' : 'standby';
@@ -61,6 +65,9 @@ export type EstadoParo = 'libre' | 'enviando' | 'confirmado' | 'sin_confirmar';
  * La app NUNCA da el paro por hecho al tocar el botón: queda "enviando" hasta que la telemetría
  * trae `stop: 1`. Si no llega a tiempo se muestra "sin confirmar" para que el usuario use la seta física.
  */
+/** Vibración de la alarma de seta: 600 ms vibra, 400 ms pausa, en bucle mientras siga presionada. */
+export const PATRON_ALARMA_SETA = [0, 600, 400] as const;
+
 export function estadoParo(enviadoEn: number | null, paroEnTelemetria: boolean, ahora: number): EstadoParo {
   if (paroEnTelemetria) return 'confirmado';
   if (enviadoEn === null) return 'libre';

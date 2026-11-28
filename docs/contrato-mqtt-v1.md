@@ -34,6 +34,11 @@ Formato del firmware v3 (lo que la app interpreta):
 - `s1`/`s2`: ángulo del encoder (centro 180°); `null` si el sensor falla → la app marca **Falla**.
 - `t1`/`t2`: DS18B20; se renuevan ~1 vez por segundo (750 ms de conversión) aunque la trama llegue a 10 Hz. Alerta a 45 °C y crítico a 70 °C **solo en pantalla**: el corte térmico lo hace el firmware.
 - Campos nuevos opcionales (cambio 6): `v`, `seq`, `mode`, `stop_f`, `stop_s`.
+- **Nuevos (2026-11-28, `TEST_PID_AC_2M` y `TEST_APP_SIN_MOTORES`):** `seta` (1 = la seta del pin 23 está presionada
+  **ahora**) y `llave` (1 = la llave de encendido / switch del pin 15 está cerrada). No confundir con `sw`, que es el
+  *standby* de la app, ni con `stop_f`, que junta seta y llave y solo vale con paro. Con `llave: 0` la app bloquea el
+  garage (solo informa); con `seta: 1` muestra una alarma y vibra. Sin estos campos (firmware viejo) la app se comporta
+  como antes.
 - Un mensaje mal formado, con números fuera de rango o con una versión futura se descarta sin detener la app.
 
 ## Reglas de la app

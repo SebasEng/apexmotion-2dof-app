@@ -21,6 +21,8 @@ const fmt = (n: number | null, dec = 1, unidad = '') => (n === null ? '—' : `$
 type Props = { t: Telemetria | null; esp32: 'online' | 'offline' | null; mensajesSeg: number; edadMs: number | null; ultimoAck: string | null };
 
 export function PanelTelemetria({ t, esp32, mensajesSeg, edadMs, ultimoAck }: Props) {
+  const seta = t ? t.seta : null;
+  const llave = t ? t.llave : null;
   return (
     <View style={estilos.columna}>
       <Etiqueta>Telemetría en vivo</Etiqueta>
@@ -44,6 +46,8 @@ export function PanelTelemetria({ t, esp32, mensajesSeg, edadMs, ultimoAck }: Pr
         <View style={estilos.chips}>
           <Chip texto="ESP32" ok={esp32 === 'online'} valor={esp32 ?? 'sin dato'} />
           <Chip texto="Paro" ok={t ? !t.paro : null} valor={t ? (t.paro ? 'activo' : 'libre') : '—'} />
+          <Chip texto="Seta" ok={seta === null ? null : !seta} valor={seta === null ? 'sin dato' : seta ? 'presionada' : 'libre'} />
+          <Chip texto="Llave" ok={llave} valor={llave === null ? 'sin dato' : llave ? 'encendida' : 'apagada'} />
           <Chip texto="Habilitado" ok={t ? t.habilitadoSoftware : null} valor={t ? (t.habilitadoSoftware ? 'sí' : 'standby') : '—'} />
           <Chip texto="Motores" ok={t ? t.tensionMotores : null} valor={t ? (t.tensionMotores ? 'con tensión' : 'sin tensión') : '—'} />
           <Chip texto="Ventilador" ok={t ? t.ventilador : null} valor={t ? (t.ventilador ? 'on' : 'off') : '—'} />
